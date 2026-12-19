@@ -11,6 +11,8 @@ import type { PuzzleId } from '@/game/types';
 import Inventory from '@/components/hud/Inventory';        
 import SymbolLock from '@/components/puzzles/SymbolLock'; 
 import SafeDial from '@/components/puzzles/SafeDial';
+import HintButton from '@/components/hud/HintButton';
+import EndScreen from '@/components/modals/EndScreen';
 
 export default function GameScreen() {
   const router = useRouter();
@@ -58,9 +60,7 @@ export default function GameScreen() {
           ← Menu
         </Link>
         <Timer />
-        <button type="button" className="min-h-11 rounded-lg border border-neutral-700 px-3 text-sm">
-          Hint (3)
-        </button>
+        <HintButton />
       </header>
 
       <section aria-label="Room" className="flex-1 overflow-y-auto p-4">
@@ -82,6 +82,7 @@ export default function GameScreen() {
       {status === 'playing' && openPuzzle === 'safeDial' && (
         <SafeDial onClose={() => setOpenPuzzle(null)} />
       )}
+            <EndScreen />
     </main>
   );
 }

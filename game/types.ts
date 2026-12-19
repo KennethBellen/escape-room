@@ -6,6 +6,7 @@ export type HotspotId = 'bookshelf' | 'drawer' | 'painting' | 'safe' | 'fuseBoxP
 
 export type GameStatus = 'idle' | 'playing' | 'paused' | 'won' | 'lost';
 
+
 export interface Item {
   id: ItemId;
   name: string;
@@ -42,6 +43,7 @@ export interface GameState {
   status: GameStatus;
   endsAt: number | null;
   pausedRemaining: number | null;
+  timeLeftAtEnd: number | null;
   inventory: ItemId[];
   usedItems: ItemId[];
   selectedItem: ItemId | null;

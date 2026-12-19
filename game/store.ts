@@ -10,6 +10,7 @@ import {
   inspectHotspot,
   isValidSave,
   pauseGame,
+  recordEnd,
   resumeGame,
   searchHotspot,
   selectItem,
@@ -53,7 +54,7 @@ export const useGameStore = create<GameStore>()(
   persist(
     (set, get) => {
       const run = (result: ActionResult): boolean => {
-        set({ game: result.state, feedback: toFeedback(result) });
+        set({ game: recordEnd(result.state, Date.now()), feedback: toFeedback(result) });
         return result.tone === 'success';
       };
 
@@ -66,7 +67,7 @@ export const useGameStore = create<GameStore>()(
         search: (hotspotId) => {
           run(searchHotspot(get().game, hotspotId));
         },
-        
+
         inspect: (hotspotId) => {
           run(inspectHotspot(get().game, hotspotId));
         },
@@ -86,7 +87,7 @@ export const useGameStore = create<GameStore>()(
           if (result.state !== get().game) run(result);
         },
 
-                pause: () => {
+        pause: () => {
           const next = pauseGame(get().game, Date.now());
           if (next !== get().game) set({ game: next });
         },

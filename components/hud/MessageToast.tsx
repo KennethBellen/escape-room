@@ -16,8 +16,8 @@ export default function MessageToast() {
 
   useEffect(() => {
     if (!feedback) return;
-    const id = setTimeout(clearFeedback, 4000);
-    return () => clearTimeout(id);
+        const duration = Math.max(4000, feedback.message.length * 60);
+        const id = setTimeout(clearFeedback, duration);
   }, [feedback, clearFeedback]);
 
   return (

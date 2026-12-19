@@ -2,7 +2,7 @@ import type { Hotspot, HotspotId, Item, ItemId, Puzzle, PuzzleId } from './types
 
 export const GAME_DURATION_MS = 15 * 60 * 1000;
 export const MAX_HINTS = 3;
-export const SAVE_KEY = 'escape-room-save-v2';
+export const SAVE_KEY = 'escape-room-save-v3';
 
 export const ITEMS: Record<ItemId, Item> = {
   note: {
