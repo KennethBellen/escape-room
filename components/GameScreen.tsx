@@ -5,12 +5,12 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';                 
 import MessageToast from '@/components/hud/MessageToast';    
 import Timer from '@/components/hud/Timer';
-import AnswerPanel from '@/components/puzzles/AnswerPanel';  
 import Room from '@/components/room/Room';                   
 import { useGameStore, useHasHydrated } from '@/game/store';
 import type { PuzzleId } from '@/game/types';       
 import Inventory from '@/components/hud/Inventory';        
 import SymbolLock from '@/components/puzzles/SymbolLock'; 
+import SafeDial from '@/components/puzzles/SafeDial';
 
 export default function GameScreen() {
   const router = useRouter();
@@ -76,12 +76,11 @@ export default function GameScreen() {
 
       <MessageToast /> 
 
-    {openPuzzle && status === 'playing' && (
-        openPuzzle === 'symbolLock' ? (
-          <SymbolLock onClose={() => setOpenPuzzle(null)} />
-        ) : (
-          <AnswerPanel puzzleId={openPuzzle} onClose={() => setOpenPuzzle(null)} />
-        )
+     {status === 'playing' && openPuzzle === 'symbolLock' && (
+        <SymbolLock onClose={() => setOpenPuzzle(null)} />
+      )}
+      {status === 'playing' && openPuzzle === 'safeDial' && (
+        <SafeDial onClose={() => setOpenPuzzle(null)} />
       )}
     </main>
   );

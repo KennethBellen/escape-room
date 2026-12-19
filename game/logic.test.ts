@@ -9,6 +9,7 @@ import {
   isUnlocked,
   isValidSave,
   pauseGame,
+  recordEnd,
   resumeGame,
   searchHotspot,
   selectItem,
@@ -196,6 +197,31 @@ describe('full escape', () => {
   it('wins when the keycard is used on the powered door', () => {
     const result = applyItem(playThroughTo('power'), 'keycard', 'door');
     expect(result.state.status).toBe('won');
+  });
+});
+
+describe('recording the end of the game', () => {
+  it('records the time left when the player escapes', () => {
+    const won = applyItem(playThroughTo('power'), 'keycard', 'door').state;
+    const ended = recordEnd(won, NOW + 60_000);
+    expect(ended.timeLeftAtEnd).toBe(GAME_DURATION_MS - 60_000);
+    expect(ended.endsAt).toBeNull();
+  });
+
+  it('records zero time left when the player runs out of time', () => {
+    const lost = checkTimeout(startGame(NOW), NOW + GAME_DURATION_MS).state;
+    expect(recordEnd(lost, NOW + GAME_DURATION_MS).timeLeftAtEnd).toBe(0);
+  });
+
+  it('only records the end once', () => {
+    const won = applyItem(playThroughTo('power'), 'keycard', 'door').state;
+    const ended = recordEnd(won, NOW + 60_000);
+    expect(recordEnd(ended, NOW + 120_000)).toBe(ended);
+  });
+
+  it('does nothing while the game is still running', () => {
+    const playing = startGame(NOW);
+    expect(recordEnd(playing, NOW)).toBe(playing);
   });
 });
 
