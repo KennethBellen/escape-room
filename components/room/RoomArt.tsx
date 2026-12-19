@@ -10,6 +10,8 @@ export interface RoomArtProps {
   escaped: boolean;
   beam: Point | null;
   highlighted: HotspotId | null;
+  clock: string;
+  urgent: boolean;
 }
 
 const BEAM_RADIUS = 120;
@@ -46,6 +48,8 @@ export default function RoomArt({
   escaped,
   beam,
   highlighted,
+  clock,
+  urgent,
 }: RoomArtProps) {
   const outlines: Record<HotspotId, ReactNode> = {
     bookshelf: noteFound ? null : (
@@ -279,21 +283,6 @@ export default function RoomArt({
         </g>
       )}
 
-      {/* Exit sign */}
-      <rect x="1360" y="48" width="120" height="48" rx="6" fill="#064e3b" stroke={INK} strokeWidth="3" />
-      <text
-        x="1406"
-        y="82"
-        textAnchor="middle"
-        fontSize="28"
-        fontWeight="800"
-        fill={powered ? '#86efac' : '#166534'}
-        filter={powered ? 'url(#glow)' : undefined}
-      >
-        EXIT
-      </text>
-      <polygon points="1456,64 1470,72 1456,80" fill={powered ? '#86efac' : '#166534'} />
-
       {/* Emergency beacon */}
       <rect x="1080" y="0" width="70" height="20" rx="4" fill="#4a5568" stroke={INK} strokeWidth="3" />
       <circle
@@ -386,6 +375,35 @@ export default function RoomArt({
         mask={beam ? 'url(#beam-hole)' : undefined}
         className="transition-opacity duration-1000"
       />
+      {/* Countdown display above the door, drawn over the darkness but under the red alarm light */}
+      <rect x="1340" y="30" width="160" height="70" rx="8" fill="#0a0a0a" stroke={INK} strokeWidth="4" />
+      <rect x="1348" y="38" width="144" height="54" rx="4" fill="#120d02" />
+      <text
+        x="1420"
+        y="81"
+        textAnchor="middle"
+        fontSize="44"
+        fontWeight="700"
+        fontFamily="ui-monospace, monospace"
+        fill={urgent ? '#f87171' : '#fbbf24'}
+        opacity="0.1"
+      >
+        88:88
+      </text>
+      <text
+        x="1420"
+        y="81"
+        textAnchor="middle"
+        fontSize="44"
+        fontWeight="700"
+        fontFamily="ui-monospace, monospace"
+        fill={urgent ? '#f87171' : '#fbbf24'}
+        filter="url(#glow)"
+        className={urgent ? 'motion-safe:animate-pulse' : undefined}
+      >
+        {clock}
+      </text>
+
       {!powered && (
         <rect
           width={SCENE_WIDTH}

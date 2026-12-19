@@ -4,6 +4,7 @@ import { useState, type PointerEvent } from 'react';
 import { HOTSPOTS } from '@/game/data';
 import { canAttempt } from '@/game/logic';
 import { useGameStore } from '@/game/store';
+import { useGameClock } from '@/hooks/useGameClock';
 import type { HotspotId, PuzzleId } from '@/game/types';
 import Hotspot from './Hotspot';
 import {
@@ -31,6 +32,7 @@ export default function Room({ onOpenPuzzle }: RoomProps) {
   const select = useGameStore((store) => store.select);
   const [beamPosition, setBeamPosition] = useState<Point>(SCENE_CENTER);
   const [highlighted, setHighlighted] = useState<HotspotId | null>(null);
+  const { display, urgent } = useGameClock();
 
   const flashlightOn = game.selectedItem === 'uvLight';
   const uvSolved = game.solved.includes('uvReveal');
@@ -100,6 +102,8 @@ export default function Room({ onOpenPuzzle }: RoomProps) {
             escaped={game.solved.includes('exitDoor')}
             beam={flashlightOn ? beamPosition : null}
             highlighted={flashlightOn ? null : highlighted}
+            clock={display}
+            urgent={urgent}
           />
           {Object.values(HOTSPOTS).map((hotspot) => (
             <Hotspot
