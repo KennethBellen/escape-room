@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lab 7: Blackout — Escape Room
 
-## Getting Started
+An interactive escape room built for the Tidewrk Front-End Developer internship assessment (Assessment 01).
 
-First, run the development server:
+You wake up in a sealed research lab after a power failure. Find clues, solve connected puzzles and get out before the 15-minute lockdown.
+
+**Live demo:** https://kenneth-escape-room.vercel.app
+
+## Tech stack
+
+| Technology | Why |
+| --- | --- |
+| Next.js (App Router) | Required by the assessment |
+| React + TypeScript | Required; types keep game rules safe from typos |
+| Tailwind CSS | _Write why you chose it_ |
+| Zustand | _Write why (see docs/ARCHITECTURE.md)_ |
+| Vitest | Unit tests for the game logic |
+| localStorage | Saves and restores progress (no backend needed) |
+
+## Getting started
+
+Requirements: Node.js 20 or newer.
 
 ```bash
+git clone https://github.com/KennethBellen/escape-room.git
+cd escape-room
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Run the tests:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test
+```
 
-## Learn More
+## How to play
 
-To learn more about Next.js, take a look at the following resources:
+_Write 3–5 short lines: what the player clicks, how the inventory works, how hints and the timer work. Do not give away the solutions._
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project documentation
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Document | Contents |
+| --- | --- |
+| [Design decisions](docs/DESIGN.md) | Concept, visual style, UX, responsiveness, accessibility |
+| [Architecture](docs/ARCHITECTURE.md) | Folder structure, components, state management, TypeScript |
+| [Requirements analysis](docs/REQUIREMENTS.md) | How the brief was broken down; ER-01 to ER-10 mapping |
+| [AI utilization](docs/AI_LOG.md) | How AI was used, evaluated and corrected |
+| [Testing](docs/TESTING.md) | Testing approach and edge cases |
+| [Limitations](docs/LIMITATIONS.md) | Known issues and future improvements |
 
-## Deploy on Vercel
+## Author
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Kenneth D. Bellen — [GitHub](https://github.com/KennethBellen) · [LinkedIn](https://linkedin.com/in/kenneth-bellen-687903392)
