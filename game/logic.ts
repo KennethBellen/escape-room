@@ -14,6 +14,7 @@ export function createInitialState(): GameState {
   return {
     status: 'idle',
     endsAt: null,
+    pausedRemaining: null,
     inventory: [],
     usedItems: [],
     selectedItem: null,
@@ -26,6 +27,26 @@ export function createInitialState(): GameState {
 
 export function startGame(now: number): GameState {
   return { ...createInitialState(), status: 'playing', endsAt: now + GAME_DURATION_MS };
+}
+
+export function pauseGame(state: GameState, now: number): GameState {
+  if (state.status !== 'playing' || state.endsAt === null) return state;
+  return {
+    ...state,
+    status: 'paused',
+    endsAt: null,
+    pausedRemaining: Math.max(0, state.endsAt - now),
+  };
+}
+
+export function resumeGame(state: GameState, now: number): GameState {
+  if (state.status !== 'paused' || state.pausedRemaining === null) return state;
+  return {
+    ...state,
+    status: 'playing',
+    endsAt: now + state.pausedRemaining,
+    pausedRemaining: null,
+  };
 }
 
 export function timeLeft(state: GameState, now: number): number {
@@ -167,8 +188,9 @@ export function isValidSave(data: unknown): data is GameState {
   if (typeof data !== 'object' || data === null) return false;
   const save = data as Record<string, unknown>;
   return (
-    ['idle', 'playing', 'won', 'lost'].includes(save.status as string) &&
-    (save.endsAt === null || typeof save.endsAt === 'number') &&
+        ['idle', 'playing', 'paused', 'won', 'lost'].includes(save.status as string) &&
+        (save.endsAt === null || typeof save.endsAt === 'number') &&
+        (save.pausedRemaining === null || typeof save.pausedRemaining === 'number') &&
     Array.isArray(save.inventory) &&
     Array.isArray(save.usedItems) &&
     Array.isArray(save.searched) &&

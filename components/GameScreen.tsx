@@ -5,15 +5,37 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { HOTSPOTS } from '@/game/data';
 import { useGameStore, useHasHydrated } from '@/game/store';
+import Timer from '@/components/hud/Timer';
 
 export default function GameScreen() {
   const router = useRouter();
   const hydrated = useHasHydrated();
   const status = useGameStore((store) => store.game.status);
+  const pause = useGameStore((store) => store.pause);
+  const resume = useGameStore((store) => store.resume);
 
-  useEffect(() => {
+    useEffect(() => {
     if (hydrated && status === 'idle') router.replace('/');
   }, [hydrated, status, router]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    resume();
+
+    function handleVisibility() {
+      if (document.visibilityState === 'hidden') pause();
+      else resume();
+    }
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pagehide', pause);
+
+    return () => {
+      pause();
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pagehide', pause);
+    };
+  }, [hydrated, pause, resume]);
 
   if (!hydrated || status === 'idle') {
     return (
@@ -29,9 +51,7 @@ export default function GameScreen() {
         <Link href="/" className="flex min-h-11 items-center text-sm text-neutral-400 hover:text-neutral-200">
           ← Menu
         </Link>
-        <p className="font-mono text-2xl tabular-nums" aria-label="Time left">
-          15:00
-        </p>
+        <Timer />
         <button type="button" className="min-h-11 rounded-lg border border-neutral-700 px-3 text-sm">
           Hint (3)
         </button>

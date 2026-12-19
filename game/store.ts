@@ -8,6 +8,8 @@ import {
   createInitialState,
   getHint,
   isValidSave,
+  pauseGame,
+  resumeGame,
   searchHotspot,
   selectItem,
   startGame,
@@ -31,6 +33,8 @@ interface GameStore {
   select: (itemId: ItemId | null) => void;
   hint: () => void;
   tick: () => void;
+  pause: () => void;
+  resume: () => void;
   restart: () => void;
   clearFeedback: () => void;
 }
@@ -74,6 +78,16 @@ export const useGameStore = create<GameStore>()(
         tick: () => {
           const result = checkTimeout(get().game, Date.now());
           if (result.state !== get().game) run(result);
+        },
+
+                pause: () => {
+          const next = pauseGame(get().game, Date.now());
+          if (next !== get().game) set({ game: next });
+        },
+
+        resume: () => {
+          const next = resumeGame(get().game, Date.now());
+          if (next !== get().game) set({ game: next });
         },
 
         restart: () => set({ game: startGame(Date.now()), feedback: null }),

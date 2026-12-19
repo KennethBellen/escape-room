@@ -8,14 +8,11 @@ export default function TitleMenu() {
   const router = useRouter();
   const hydrated = useHasHydrated();
   const status = useGameStore((store) => store.game.status);
-  const start = useGameStore((store) => store.start);
+  const canContinue = hydrated && (status === 'playing' || status === 'paused');
 
-  const canContinue = hydrated && status === 'playing';
-
-  function handleNewGame() {
-    start();
-    router.push('/play');
-  }
+function handleNewGame() {
+  router.push('/intro');
+}
 
   return (
     <div className="flex w-full max-w-xs flex-col gap-3">

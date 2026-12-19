@@ -6,6 +6,8 @@ import {
   getHint,
   isUnlocked,
   isValidSave,
+  pauseGame,
+  resumeGame,
   searchHotspot,
   selectItem,
   startGame,
@@ -49,6 +51,37 @@ describe('starting and timing', () => {
   it('does not lose before time runs out', () => {
     const result = checkTimeout(startGame(NOW), NOW + 1000);
     expect(result.state.status).toBe('playing');
+  });
+});
+
+describe('pausing', () => {
+  it('freezes the remaining time when paused', () => {
+    const paused = pauseGame(startGame(NOW), NOW + 60_000);
+    expect(paused.status).toBe('paused');
+    expect(paused.endsAt).toBeNull();
+    expect(paused.pausedRemaining).toBe(GAME_DURATION_MS - 60_000);
+  });
+
+  it('continues from the same time after a long break', () => {
+    const paused = pauseGame(startGame(NOW), NOW + 60_000);
+    const resumed = resumeGame(paused, NOW + 10 * 60 * 60 * 1000);
+    expect(resumed.status).toBe('playing');
+    expect(timeLeft(resumed, NOW + 10 * 60 * 60 * 1000)).toBe(GAME_DURATION_MS - 60_000);
+  });
+
+  it('cannot lose while paused', () => {
+    const paused = pauseGame(startGame(NOW), NOW);
+    expect(checkTimeout(paused, NOW + GAME_DURATION_MS * 2).state.status).toBe('paused');
+  });
+
+  it('blocks actions while paused', () => {
+    const paused = pauseGame(startGame(NOW), NOW);
+    expect(searchHotspot(paused, 'bookshelf').state.inventory).toEqual([]);
+  });
+
+  it('does nothing when pausing a finished game', () => {
+    const lost = checkTimeout(startGame(NOW), NOW + GAME_DURATION_MS).state;
+    expect(pauseGame(lost, NOW)).toBe(lost);
   });
 });
 

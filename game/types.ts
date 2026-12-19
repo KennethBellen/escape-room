@@ -4,7 +4,7 @@ export type PuzzleId = 'symbolLock' | 'uvReveal' | 'safeDial' | 'fuseBox' | 'exi
 
 export type HotspotId = 'bookshelf' | 'drawer' | 'painting' | 'safe' | 'fuseBoxPanel' | 'door';
 
-export type GameStatus = 'idle' | 'playing' | 'won' | 'lost';
+export type GameStatus = 'idle' | 'playing' | 'paused' | 'won' | 'lost';
 
 export interface Item {
   id: ItemId;
@@ -41,6 +41,7 @@ export interface Hotspot {
 export interface GameState {
   status: GameStatus;
   endsAt: number | null;
+  pausedRemaining: number | null;
   inventory: ItemId[];
   usedItems: ItemId[];
   selectedItem: ItemId | null;
