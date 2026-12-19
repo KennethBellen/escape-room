@@ -4,7 +4,7 @@
 
 ## Concept
 
-**Lab 7: Blackout.** The player wakes up in a sealed research lab after a power failure and has 15 minutes to restore power and escape.
+**Brownout.** The player wakes up in a sealed research lab during a brownout and has 15 minutes to restore power and escape.
 
 _Write why you picked this theme._
 

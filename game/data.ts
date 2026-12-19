@@ -26,7 +26,7 @@ export const ITEMS: Record<ItemId, Item> = {
   keycard: {
     id: 'keycard',
     name: 'Keycard',
-    description: 'Lab 7 access card. The door reader needs power to accept it.',
+    description: 'Facility access card. The door reader needs power to accept it.',
     icon: '💳',
   },
 };

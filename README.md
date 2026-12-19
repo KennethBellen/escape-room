@@ -1,4 +1,4 @@
-# Lab 7: Blackout — Escape Room
+# Brownout — Escape Room
 
 An interactive escape room built for the Tidewrk Front-End Developer internship assessment (Assessment 01).
 
