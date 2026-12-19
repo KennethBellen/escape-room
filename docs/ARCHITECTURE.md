@@ -1,82 +1,120 @@
 # Technical Architecture
 
-> Assessment sections 6.3 and 6.4. Replace every _italic prompt_ with your own words.
+> Assessment sections 6.3 and 6.4.
 
 ## Overview
 
-The app is split into three layers:
+The app is split into three layers so that each can change without breaking the others.
 
 | Layer | Folder | Responsibility |
 | --- | --- | --- |
-| Data | `game/data.ts`, `game/types.ts` | What items, puzzles and hotspots exist |
-| Logic | `game/logic.ts` | Pure functions that decide what is allowed |
-| UI | `components/`, `app/` | Display state and call actions; no game rules |
+| Data | `game/types.ts`, `game/data.ts` | What items, puzzles and spots exist, and the game settings |
+| Logic | `game/logic.ts` | Pure functions that decide what is allowed. No React, no browser |
+| State | `game/store.ts` | One Zustand store that calls the logic and saves progress |
+| UI | `app/`, `components/`, `hooks/` | Show the state and call store actions. No game rules |
 
-_Write why you separated them (testability, easy to change, easy to add a puzzle)._
+Because the rules are pure functions, they are covered by 39 unit tests that run in under a second, and adding a puzzle is mostly a new entry in `data.ts`.
 
 ## Project structure
 
 ```
 app/
-  layout.tsx
-  page.tsx            # title screen
-  play/page.tsx       # game screen
+  layout.tsx            metadata
+  page.tsx              title screen (Server Component)
+  intro/page.tsx        story and how to play (Server Component)
+  play/page.tsx         renders GameScreen
 game/
-  types.ts
-  data.ts
-  logic.ts
-  logic.test.ts
-  store.ts
+  types.ts              GameState, Item, Puzzle, Hotspot, Requirement
+  data.ts               items, puzzles, spots, settings, SAVE_KEY
+  logic.ts              rule functions
+  logic.test.ts         unit tests (Vitest)
+  store.ts              Zustand store, persistence, useHasHydrated
 components/
-  room/               # Room, Hotspot
-  hud/                # Timer, Inventory, HintButton, MessageToast
-  puzzles/            # SymbolLock, SafeDial
-  modals/             # ItemInspect, EndScreen
+  TitleMenu.tsx, StartButton.tsx, GameScreen.tsx
+  room/                 Room, RoomArt (SVG drawing), Hotspot, layout
+  hud/                  Timer, HintButton, Inventory, MessageToast
+  puzzles/              SymbolLock, SafeDial
+  modals/               ItemInspect, HintPanel, EndScreen
 hooks/
-  useCountdown.ts
+  useCountdown.ts       ticking clock
+  useGameClock.ts       time left, display text and warning state
+  useEscapeKey.ts       close panels with Escape
 docs/
 ```
 
-_Update this as the project grows._
-
 ## Data model
 
-- Puzzles are configuration: each one lists what it `requires`, what it `rewards` and what it `consumes`.
-- `Requirement` is a TypeScript discriminated union: `{ type: 'item' }` or `{ type: 'puzzle' }`.
-- IDs are string literal unions, so a misspelled ID is a compile error.
+- IDs are string literal unions (`'note' | 'uvLight' | ...`), so a misspelled ID is a compile error.
+- Each puzzle lists what it `requires`, what it `rewards` and what it `consumes`. `Requirement` is a discriminated union: `{ type: 'item' }` or `{ type: 'puzzle' }`.
+- Puzzles with a `solution` are typed or entered answers (symbol lock, safe). Puzzles without one are solved by using an item (UV flashlight, fuse, keycard).
+- `GameState` holds only what changes: status, timing fields, inventory, solved puzzles, searched spots, hints and attempts.
 
-_Write why this makes adding a new puzzle easy._
+## Key logic functions
+
+| Function | What it does |
+| --- | --- |
+| `startGame`, `pauseGame`, `resumeGame`, `recordEnd` | Start, pause, continue and stop the clock |
+| `isUnlocked` | True only when every requirement is met; the whole unlock system in one line |
+| `inspectHotspot`, `searchHotspot` | Look at a spot; items are found once only |
+| `submitAnswer` | Typed answers; checks the unlock before the answer, so a known code cannot be used early |
+| `applyItem` | Use an item on a spot; the only way to solve item puzzles |
+| `canAttempt` | Whether a puzzle panel may open |
+| `getHint` | Hint for the current step; never spends two hints on one step; at most 3 |
+| `checkTimeout`, `isValidSave` | Losing at 0:00; rejecting broken or old saves |
+
+Every action returns `{ state, message, tone }` and never changes the old state.
 
 ## State management
 
-_Write which approach you chose (Zustand or useReducer + Context) and why. Mention how persistence works._
+I used **Zustand**: one small global store that any component can read with a selector, with no Provider and no prop drilling. Its `persist` middleware saves the game to localStorage after every change.
 
-## Component communication
-
-_Write how components talk to each other: they read from the store and call store actions; the store calls logic functions._
+- **Actions are thin:** each one calls a logic function and saves the result. The store contains no rules.
+- **`merge` + `isValidSave`** ignore broken saves, and `SAVE_KEY` is versioned so old saves are dropped when the shape of `GameState` changes.
+- **`useHasHydrated`** (built on `useSyncExternalStore`) waits until the save has loaded in the browser, which prevents hydration errors.
+- Local UI state that no other component needs (typed input, dial rotation, which panel is open) stays in `useState`.
 
 ## Timer design
 
-The timer stores `endsAt` (a timestamp) instead of counting down a number. Remaining time = `endsAt - Date.now()`.
+The timer stores `endsAt`, the moment time runs out, instead of counting down a number. Time left is `endsAt - now`, so it stays correct after a refresh or in a background tab.
 
-_Write why: survives refresh, inactive tabs, and save/restore._
+- **Pause:** leaving the game, switching tabs or closing the page stores `pausedRemaining` and clears `endsAt`; Continue sets a new `endsAt`.
+- **End:** `recordEnd` stores `timeLeftAtEnd` once, for the win screen.
+- `useGameClock` turns this into the display text and the under-2-minutes warning. Both the door display and the hidden header timer use it, so the calculation exists once.
+
+## Component communication
+
+- Components read from the store with selectors and call store actions.
+- `Room` decides what a tap means (open a puzzle, use an item, or inspect) and tells `GameScreen` which puzzle to open through a callback prop, `onOpenPuzzle`.
+- `Hotspot` and `RoomArt` know nothing about the game: they receive props. `RoomArt` gets six true/false values (note found, drawer open, safe open, power on, escaped) plus the beam position and the clock, and draws the room to match.
+
+## The room scene
+
+- `RoomArt` is one SVG on a 1600 × 1000 grid. It is decoration only (`aria-hidden`, `pointer-events-none`).
+- Invisible `<button>`s sit on top, placed from `layout.ts` in percentages so they line up at any size.
+- SVG layers are drawn in order: room, darkness, countdown, red alarm, object glow, UV beam.
+- The UV flashlight uses an SVG **mask** to cut a hole in the darkness and a **clipPath** so hidden ink only shows inside the beam.
 
 ## Next.js App Router
 
-_Write which components are Client Components (`"use client"`) and which stay Server Components, and why._
+- Pages that only show content (title, intro) are **Server Components**.
+- Anything interactive or that reads the saved game is a **Client Component** with `'use client'` (TitleMenu, StartButton, GameScreen and everything under it).
 
 ## Technical skills applied
 
 | Skill | Where | Why |
 | --- | --- | --- |
-| TypeScript unions and interfaces | `game/types.ts` | _Write why_ |
-| Pure functions | `game/logic.ts` | _Write why_ |
-| Custom hooks | `hooks/useCountdown.ts` | _Write why_ |
-| Conditional rendering | _file_ | _Write why_ |
-| Event handling | _file_ | _Write why_ |
-| Animations and transitions | _file_ | _Write why_ |
-| Unit testing | `game/logic.test.ts` | _Write why_ |
+| TypeScript unions, interfaces, type guards | `types.ts`, `isValidSave`, `SymbolId` built from data | Catch mistakes at compile time and validate saved data |
+| Pure functions and immutability | `logic.ts` | Easy to test and predictable for React |
+| Unit testing | `logic.test.ts` | Proves the rules, including "cheater" cases |
+| Global state with persistence | `store.ts` | Shared state and save/restore without a backend |
+| Custom hooks | `useCountdown`, `useGameClock`, `useEscapeKey` | Share logic between components without copying it |
+| `useSyncExternalStore` | `useCountdown`, `useHasHydrated` | Read the clock and the save safely |
+| Pointer events and geometry | `SafeDial`, `Room` | Dragging the dial with `atan2`, moving the UV beam |
+| SVG (masks, clip paths, filters) | `RoomArt`, `SafeDial` | The illustrated room, glows and the flashlight |
+| Conditional rendering | Throughout | The room and panels change with the game state |
+| Accessibility (ARIA, keyboard) | Hotspots, dial, panels | Usable with a keyboard and screen reader |
+| Animations | Tailwind keyframes | Shake, flicker, pulse, all respecting reduce motion |
 
 ## How AI influenced the architecture
 
-_Write briefly; full examples in [AI_LOG.md](AI_LOG.md)._
+The AI proposed the data / logic / UI split and the `endsAt` timer at the start, and I kept both. I questioned its choices when bugs appeared, for example the `useItem` name and the hook placed after an early return, and those are documented in [AI_LOG.md](AI_LOG.md).

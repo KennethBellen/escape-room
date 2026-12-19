@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useGameStore } from '@/game/store';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 const DIGITS = 10;
 const STEP = 360 / DIGITS;
@@ -107,6 +108,7 @@ interface SafeDialProps {
 }
 
 export default function SafeDial({ onClose }: SafeDialProps) {
+  useEscapeKey(onClose);
   const submit = useGameStore((store) => store.submit);
   const [rotation, setRotation] = useState(0);
   const [entered, setEntered] = useState<number[]>([]);

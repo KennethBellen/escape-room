@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 import { useGameStore } from '@/game/store';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 const SYMBOLS = [
+  { id: 'square', glyph: '■', label: 'Square' },
+  { id: 'diamond', glyph: '◆', label: 'Diamond' },
   { id: 'circle', glyph: '●', label: 'Circle' },
   { id: 'triangle', glyph: '▲', label: 'Triangle' },
-  { id: 'diamond', glyph: '◆', label: 'Diamond' },
-  { id: 'square', glyph: '■', label: 'Square' },
 ] as const;
 
 type SymbolId = (typeof SYMBOLS)[number]['id'];
@@ -23,6 +24,7 @@ interface SymbolLockProps {
 }
 
 export default function SymbolLock({ onClose }: SymbolLockProps) {
+  useEscapeKey(onClose);
   const submit = useGameStore((store) => store.submit);
   const [entered, setEntered] = useState<SymbolId[]>([]);
   const [shaking, setShaking] = useState(false);

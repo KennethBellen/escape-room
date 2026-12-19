@@ -1,43 +1,60 @@
 # Design Decisions
 
-> Assessment section 6.2. Replace every _italic prompt_ with your own words.
+> Assessment section 6.2.
 
 ## Concept
 
-**Brownout.** The player wakes up in a sealed research lab during a brownout and has 15 minutes to restore power and escape.
+**Brownout.** The player is working late in a research lab when a brownout hits. The backup system seals every door, and the facility locks down for good in 15 minutes. The player must find clues, restore power and get out.
 
-_Write why you picked this theme._
+I chose a brownout because it is familiar in the Philippines, so the setting feels local and personal, and because "restore the power" gives every puzzle a clear purpose that leads to the exit.
 
 ## Visual style
 
 | Choice | Decision | Why |
 | --- | --- | --- |
-| Colours | _e.g. dark navy background, amber emergency lights, purple for UV_ | _Write why_ |
-| Typography | _font names_ | _Write why (readability, mood)_ |
-| Room art | _illustration, CSS shapes, AI-generated image..._ | _Write why_ |
-| Animations | _e.g. shake on wrong code, glow on success_ | _Write why_ |
+| Art | A hand-drawn SVG room in a flat illustration style: dark outlines, highlights, shadows and props (plants, globe, books, lamp) | Matches the quality of the reference image in the brief, stays sharp on every screen, and is small to load |
+| Lighting | Very dark during the brownout with a pulsing red alarm light; warm lamp light once power is restored | The darkness is the story. Restoring power visibly changes the room, which rewards the player |
+| Colours | Slate blue walls, warm wood, amber for interactive highlights, purple for UV, green for "power on", red for alarm and danger | Each colour has one meaning, so players learn it quickly |
+| Typography | System sans-serif for text, monospace for codes and the countdown | Monospace digits do not shift as they change and read like a real display |
+| Timer | A glowing yellow digital display above the exit door, turning red under 2 minutes | The countdown is part of the room instead of a separate box, and it is the brightest thing in the dark |
+| Title screen | Flickering title with a red alarm glow | Sets the brownout mood before the game starts |
 
 ## Layout
 
-_Write how the screen is arranged: room in the centre, timer and hints at the top, inventory at the bottom (or your own layout), and why._
+- **Title screen**, then an **intro** that tells the story and explains how to play. The timer only starts when the player presses Start.
+- **Game screen:** a slim top bar (Menu on the left, hints on the right), the room in the middle, and the inventory at the bottom within thumb reach on phones.
+- Puzzles, item details and hints open as panels. On phones they slide up from the bottom; on larger screens they are centred.
 
 ## Interaction patterns
 
-_Write how the player interacts: click a hotspot, select an item then click a target, puzzle opens in a modal, etc._
+- **Explore by touch or hover.** There are no labels on objects. An object glows along its own outline only when the mouse is over it or a finger is on it, so players discover things like in a real escape room.
+- **Hidden object.** The torn note is a small paper tucked into the bookshelf. Only the paper glows, not the whole shelf.
+- **Items.** Tap an item to select it, then tap where to use it. Tap it again to put it away. The small "i" shows its description.
+- **UV flashlight.** Selecting it turns on a purple beam that follows the mouse or finger. Hidden ink only appears inside the beam. The code on the painting does not stay visible: the player has to shine the light again to reread it. On touch screens the beam shines above the finger so the finger does not cover it.
+- **Symbol lock.** Four symbol buttons; the code is checked after the fourth press. The buttons are not in the answer order, so the player must find the note.
+- **Safe dial.** Styled as a steel safe door. The dial can be dragged, turned with buttons, or turned with the arrow keys. A wrong code turns red and shakes; the right code turns green and shows UNLOCKED.
+- **Hints.** A light bulb with a badge for hints left. It opens a panel that keeps every revealed hint, so players can reread them for free. Asking again on the same step never spends a second hint.
+- **Fairness.** The timer pauses when the player leaves the game, switches tabs or closes the browser, and Continue resumes at the same time. Starting a new game over a saved one asks for confirmation.
 
 ## Responsive design
 
-_Write what changes on phone, tablet and desktop. Tested widths: 375px, 768px, 1280px._
+- Built mobile-first and tested at 375px, 768px and 1280px, and on a real phone.
+- The room keeps its 16:10 shape so objects stay in place. On narrow phones held upright it keeps a minimum width and scrolls sideways ("Swipe sideways to look around the room"). I chose this over forcing landscape because browsers cannot lock orientation on iPhones, and most people hold their phone upright.
+- Touch targets are at least 44px where possible; the safe dial and flashlight disable page scrolling while dragging.
+- `h-dvh` and safe-area padding keep the inventory visible above phone browser bars and the iPhone home bar.
 
 ## Accessibility
 
-_Write what you did, for example:_
-
-- Hotspots are real `<button>` elements with labels
-- Visible focus outlines; the game works with the keyboard
-- Feedback is not shown by colour alone
-- Text contrast checked
+- Every interactive object is a real `<button>` with a label, so screen readers announce "Wall safe", "Exit door (done)" and so on, even though there are no visible labels.
+- Keyboard players can Tab between objects (the focused object glows), turn the dial with the arrow keys, and close any panel with Escape.
+- The hidden header timer keeps `role="timer"` for screen readers.
+- Feedback never relies on colour alone: messages are written out, and the selected item uses `aria-pressed`.
+- Animations (shake, flicker, pulsing alarm) only run for players who have not turned on "reduce motion".
 
 ## AI in the design process
 
-_Write which AI design suggestions you accepted, changed or rejected, and why. Full examples go in [AI_LOG.md](AI_LOG.md)._
+- I asked the AI to match the quality of the example image in the brief. Its first drawing was flat shapes; I pointed out it was not good enough, and the second version added depth, outlines and props.
+- I made several design calls myself and had the AI implement them: a darker brownout, a movable UV flashlight instead of the code just appearing, glowing outlines only on hover or tap, the note as a hidden object, the countdown on the door, a light bulb icon for hints, and a hint panel to reread hints.
+- I accepted the AI's suggestion to keep portrait playable instead of forcing landscape.
+
+_Review this file and change anything that does not match what you think. Add one or two sentences on what you are proudest of._

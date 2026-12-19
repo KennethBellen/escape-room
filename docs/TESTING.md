@@ -6,7 +6,7 @@
 
 | Type | Tool | What it covers |
 | --- | --- | --- |
-| Unit tests | Vitest (`game/logic.test.ts`, 37 tests) | Every game rule: unlocking, answers, items, hints, pausing, winning, losing, save validation |
+| Unit tests | Vitest (`game/logic.test.ts`, 39 tests) | Every game rule: unlocking, answers, items, hints, pausing, winning, losing, save validation |
 | Manual playthrough | Browser and phone | The full game from title screen to win and lose screens |
 | "Cheater" pass | Browser | Trying to break each rule on purpose |
 | Responsive check | Browser DevTools device mode | 375px, 768px and 1280px wide |
@@ -25,7 +25,7 @@ Run the unit tests with `npm test`.
 | Cheating is not possible | No opening the safe early, no keycard before power, no using items you do not have or in the wrong place, no actions after the game ends |
 | Full escape | The fuse is used up, the door unlocks, and using the keycard wins |
 | Recording the end of the game | Time left is saved once when the game is won or lost |
-| Items and hints | Selecting and deselecting items; hints follow progress and stop at 3 |
+| Items and hints | Selecting and deselecting items; hints follow progress, are remembered, never cost twice for one step, and stop at 3 |
 | Save validation | Real saves load; broken or old saves are rejected |
 
 ## Edge cases
@@ -37,7 +37,10 @@ Run the unit tests with `npm test`.
 | Searching the bookshelf twice | The note is not added twice | Unit test | Pass |
 | Solving an already-solved puzzle | No duplicate rewards | Unit test | Pass |
 | Actions after winning or losing | Ignored | Unit test | Pass |
-| Asking for a 4th hint | Refused; the button is disabled | Unit test + manual | Pass |
+| Asking for a 4th hint | Refused; the Reveal button is disabled | Unit test + manual | Pass |
+| Asking for a hint twice on the same step | No second hint is spent | Unit test | Pass |
+| Pressing Escape in a panel | The panel closes | Manual | _Pass / Fail_ |
+| New game while a save exists | Asks "Start over?" first | Manual | _Pass / Fail_ |
 | Corrupted or old save data | Ignored; a fresh game starts | Unit test + save key versioning | Pass |
 | Leaving to the menu, then Continue | Timer resumes from the same time | Unit test + manual | Pass |
 | Switching tabs or apps | Timer pauses and resumes | Manual | _Pass / Fail_ |
@@ -60,6 +63,10 @@ Run the unit tests with `npm test`.
 | Timer showed 15:01 at the start | "Now" was rounded down and the result rounded up | Used `Math.floor` for the display |
 | Win screen showed 0:00 time left | `recordEnd` was not called in the store | Wrapped the state in `recordEnd(...)` inside `run` |
 | Safe still opened a text box | `GameScreen` still used the temporary `AnswerPanel` for every puzzle except the symbol lock | Showed `SafeDial` for the safe; deleted `AnswerPanel` |
+| Taps on objects did nothing | The SVG drawing was positioned on top of the buttons | Made the drawing `pointer-events-none` and the buttons absolutely positioned on top |
+| Holding the note and tapping the drawer said "does nothing here" | The click handler tried to use the item before checking whether the puzzle could be opened | Check `canAttempt` first, then use the item |
+| The symbol lock gave away its answer | The four buttons were in the solution order | Reordered the buttons (and the drawing on the drawer) so they no longer match the answer |
+| A finger covered the UV light on phones | The beam was centred under the touch point | On touch screens the beam shines above the finger |
 
 ## Most challenging requirement
 

@@ -1,5 +1,8 @@
+'use client';
+
 import { ITEMS } from '@/game/data';
 import type { ItemId } from '@/game/types';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 interface ItemInspectProps {
   itemId: ItemId;
@@ -7,6 +10,7 @@ interface ItemInspectProps {
 }
 
 export default function ItemInspect({ itemId, onClose }: ItemInspectProps) {
+  useEscapeKey(onClose);
   const item = ITEMS[itemId];
 
   return (

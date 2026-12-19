@@ -3,12 +3,14 @@
 import { useState } from 'react';
 import { MAX_HINTS, PUZZLES } from '@/game/data';
 import { useGameStore } from '@/game/store';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 interface HintPanelProps {
   onClose: () => void;
 }
 
 export default function HintPanel({ onClose }: HintPanelProps) {
+  useEscapeKey(onClose);
   const hintLog = useGameStore((store) => store.game.hintLog);
   const hintsUsed = useGameStore((store) => store.game.hintsUsed);
   const hint = useGameStore((store) => store.hint);

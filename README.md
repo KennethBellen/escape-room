@@ -2,7 +2,7 @@
 
 An interactive escape room built for the Tidewrk Front-End Developer internship assessment (Assessment 01).
 
-You wake up in a sealed research lab after a power failure. Find clues, solve connected puzzles and get out before the 15-minute lockdown.
+You are working late in a research lab when a brownout hits and the doors seal. Find the clues, restore power and get out before the 15-minute lockdown.
 
 **Live demo:** https://kenneth-escape-room.vercel.app
 
@@ -12,9 +12,9 @@ You wake up in a sealed research lab after a power failure. Find clues, solve co
 | --- | --- |
 | Next.js (App Router) | Required by the assessment |
 | React + TypeScript | Required; types keep game rules safe from typos |
-| Tailwind CSS | _Write why you chose it_ |
-| Zustand | _Write why (see docs/ARCHITECTURE.md)_ |
-| Vitest | Unit tests for the game logic |
+| Tailwind CSS | Fast, consistent styling with mobile-first breakpoints, plus custom animations |
+| Zustand | Small global store with built-in localStorage persistence (see docs/ARCHITECTURE.md) |
+| Vitest | 39 unit tests for the game rules |
 | localStorage | Saves and restores progress (no backend needed) |
 
 ## Getting started
@@ -38,7 +38,11 @@ npm test
 
 ## How to play
 
-_Write 3–5 short lines: what the player clicks, how the inventory works, how hints and the timer work. Do not give away the solutions._
+- Explore the dark room by hovering or tapping. Objects glow when you find something you can interact with.
+- Items you collect go to the inventory at the bottom. Tap an item to hold it, then tap where to use it. Tap "i" to inspect it.
+- Every clue leads to the next lock. Restore the power and get through the exit door before the countdown above it reaches 0:00.
+- Stuck? The light bulb gives up to 3 hints, and you can reread them any time.
+- Progress saves automatically, and the timer pauses when you leave.
 
 ## Project documentation
 
