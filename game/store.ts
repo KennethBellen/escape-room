@@ -4,10 +4,10 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { SAVE_KEY } from './data';
 import {
   applyItem,
+  inspectHotspot,
   checkTimeout,
   createInitialState,
   getHint,
-  inspectHotspot,
   isValidSave,
   pauseGame,
   recordEnd,
@@ -34,7 +34,7 @@ interface GameStore {
   submit: (puzzleId: PuzzleId, answer: string) => boolean;
   apply: (itemId: ItemId, hotspotId: HotspotId) => boolean;
   select: (itemId: ItemId | null) => void;
-  hint: () => void;
+  hint: () => ActionResult;
   tick: () => void;
   pause: () => void;
   resume: () => void;
@@ -79,7 +79,9 @@ export const useGameStore = create<GameStore>()(
         select: (itemId) => set({ game: selectItem(get().game, itemId) }),
 
         hint: () => {
-          run(getHint(get().game));
+          const result = getHint(get().game);
+          set({ game: result.state });
+          return result;
         },
 
         tick: () => {

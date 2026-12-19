@@ -236,15 +236,30 @@ describe('items and hints', () => {
     expect(selectItem(startGame(NOW), 'keycard').selectedItem).toBeNull();
   });
 
-  it('gives a hint for the current step', () => {
+  it('gives a hint for the current step and remembers it', () => {
     const result = getHint(playThroughTo('uv'));
     expect(result.message).toContain('different kind of light');
     expect(result.state.hintsUsed).toBe(1);
+    expect(result.state.hintLog).toEqual(['uvReveal']);
+  });
+
+  it('does not spend a second hint on the same step', () => {
+    const once = getHint(startGame(NOW)).state;
+    const twice = getHint(once);
+    expect(twice.message).toContain('already have the hint');
+    expect(twice.state.hintsUsed).toBe(1);
+  });
+
+  it('gives a new hint once the player reaches the next step', () => {
+    const first = getHint(playThroughTo('note')).state;
+    const moved = submitAnswer(first, 'symbolLock', 'circle,triangle,diamond,square').state;
+    const second = getHint(moved).state;
+    expect(second.hintLog).toEqual(['symbolLock', 'uvReveal']);
+    expect(second.hintsUsed).toBe(2);
   });
 
   it('refuses hints after the limit', () => {
-    let state = startGame(NOW);
-    for (let i = 0; i < MAX_HINTS; i++) state = getHint(state).state;
+    const state = { ...playThroughTo('uv'), hintsUsed: MAX_HINTS };
     const result = getHint(state);
     expect(result.message).toBe('No hints left.');
     expect(result.state.hintsUsed).toBe(MAX_HINTS);

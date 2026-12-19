@@ -6,7 +6,6 @@ export type HotspotId = 'bookshelf' | 'drawer' | 'painting' | 'safe' | 'fuseBoxP
 
 export type GameStatus = 'idle' | 'playing' | 'paused' | 'won' | 'lost';
 
-
 export interface Item {
   id: ItemId;
   name: string;
@@ -50,6 +49,7 @@ export interface GameState {
   searched: HotspotId[];
   solved: PuzzleId[];
   hintsUsed: number;
+  hintLog: PuzzleId[];
   attempts: Partial<Record<PuzzleId, number>>;
 }
 

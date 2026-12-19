@@ -27,16 +27,16 @@ _Add your drawing or a screenshot of it here if you like._
 
 | ID | Requirement | Implemented in | Status |
 | --- | --- | --- | --- |
-| ER-01 | Interactive environment | `components/room/Room.tsx`, `game/data.ts` (HOTSPOTS) | _Not started_ |
-| ER-02 | 3+ interconnected puzzles | `game/data.ts` (PUZZLES: 5 linked steps) | _Not started_ |
-| ER-03 | Inventory management | `components/hud/Inventory.tsx`, `ItemInspect.tsx` | _Not started_ |
-| ER-04 | Unlocking mechanism | `game/logic.ts` (`isUnlocked`) | _Not started_ |
-| ER-05 | Countdown timer | `hooks/useCountdown.ts`, `components/hud/Timer.tsx` | _Not started_ |
-| ER-06 | Hint system | `game/logic.ts` (`getHint`), `HintButton.tsx` | _Not started_ |
-| ER-07 | Dynamic feedback | `components/hud/MessageToast.tsx` | _Not started_ |
-| ER-08 | Mission completion | `game/logic.ts` (`checkEnd`), `EndScreen.tsx` | _Not started_ |
-| ER-09 | Save, restore, restart | `game/store.ts` (persist), title screen | _Not started_ |
-| ER-10 | Custom component | `components/puzzles/SafeDial.tsx` | _Not started_ |
+| ER-01 | Interactive environment | `components/room/Room.tsx`, `Hotspot.tsx`, `HOTSPOTS` in `game/data.ts` | Done |
+| ER-02 | 3+ interconnected puzzles | `game/data.ts` (PUZZLES: 5 linked steps) | Done |
+| ER-03 | Inventory management | `components/hud/Inventory.tsx`, `modals/ItemInspect.tsx`, `selectItem` and `applyItem` in `game/logic.ts` | Done |
+| ER-04 | Unlocking mechanism | `game/logic.ts` (`isUnlocked`) | Done |
+| ER-05 | Countdown timer | `hooks/useCountdown.ts`, `components/hud/Timer.tsx` | Done |
+| ER-06 | Hint system | `game/logic.ts` (`getHint`), `HintButton.tsx` | Done |
+| ER-07 | Dynamic feedback | `components/hud/MessageToast.tsx`, shake animation, timer warning | Done |
+| ER-08 | Mission completion | `checkTimeout`, `recordEnd` in `game/logic.ts`; `components/modals/EndScreen.tsx` | Done |
+| ER-09 | Save, restore, restart | `persist` in `game/store.ts`, `pauseGame`/`resumeGame`, Continue and Play again | Done |
+| ER-10 | Custom component | `components/puzzles/SafeDial.tsx` (also `SymbolLock.tsx`) | Done |
 
 ## Priorities
 

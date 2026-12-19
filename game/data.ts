@@ -2,7 +2,7 @@ import type { Hotspot, HotspotId, Item, ItemId, Puzzle, PuzzleId } from './types
 
 export const GAME_DURATION_MS = 15 * 60 * 1000;
 export const MAX_HINTS = 3;
-export const SAVE_KEY = 'escape-room-save-v3';
+export const SAVE_KEY = 'escape-room-save-v4';
 
 export const ITEMS: Record<ItemId, Item> = {
   note: {
@@ -53,7 +53,7 @@ export const PUZZLES: Record<PuzzleId, Puzzle> = {
     rewards: [],
     hint: 'The painting looks ordinary in normal light. Try a different kind of light.',
     lockedMessage: 'An old painting of the lab. Nothing unusual... in this light.',
-    solvedMessage: 'Glowing digits appear across the painting: 3 1 4 2.',
+    solvedMessage: 'Glowing digits appear on the painting under the UV light.',
   },
   safeDial: {
     id: 'safeDial',

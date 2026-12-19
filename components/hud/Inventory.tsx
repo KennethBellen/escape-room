@@ -58,9 +58,10 @@ export default function Inventory() {
       </div>
 
       <p className="mx-auto mt-2 min-h-4 max-w-3xl text-xs text-neutral-400">
-        {selectedItem
-          ? `Using ${ITEMS[selectedItem].name}: tap where to use it, or tap it again to cancel.`
-          : ''}
+        {selectedItem === 'uvLight' && 'UV flashlight on: move it around the room. Tap it again to turn it off.'}
+        {selectedItem &&
+          selectedItem !== 'uvLight' &&
+          `Using ${ITEMS[selectedItem].name}: tap where to use it, or tap it again to cancel.`}
       </p>
 
       {inspecting && <ItemInspect itemId={inspecting} onClose={() => setInspecting(null)} />}

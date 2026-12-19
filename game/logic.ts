@@ -22,6 +22,7 @@ export function createInitialState(): GameState {
     searched: [],
     solved: [],
     hintsUsed: 0,
+    hintLog: [],
     attempts: {},
   };
 }
@@ -197,17 +198,19 @@ export function getHint(state: GameState): ActionResult {
   const blocked = gameOver(state);
   if (blocked) return blocked;
 
-  if (state.hintsUsed >= MAX_HINTS) return result(state, 'No hints left.', 'info');
-
   const nextPuzzle = PUZZLE_ORDER.find((id) => !state.solved.includes(id));
   if (!nextPuzzle) return result(state, 'Nothing left to solve.', 'info');
+  if (state.hintLog.includes(nextPuzzle)) {
+    return result(state, 'You already have the hint for this step. Read it below.', 'info');
+  }
+  if (state.hintsUsed >= MAX_HINTS) return result(state, 'No hints left.', 'info');
 
-  const hintsUsed = state.hintsUsed + 1;
-  return result(
-    { ...state, hintsUsed },
-    `Hint ${hintsUsed}/${MAX_HINTS}: ${PUZZLES[nextPuzzle].hint}`,
-    'info',
-  );
+  const next: GameState = {
+    ...state,
+    hintsUsed: state.hintsUsed + 1,
+    hintLog: [...state.hintLog, nextPuzzle],
+  };
+  return result(next, PUZZLES[nextPuzzle].hint, 'success');
 }
 
 export function checkTimeout(state: GameState, now: number): ActionResult {
@@ -221,15 +224,16 @@ export function isValidSave(data: unknown): data is GameState {
   if (typeof data !== 'object' || data === null) return false;
   const save = data as Record<string, unknown>;
   return (
-        ['idle', 'playing', 'paused', 'won', 'lost'].includes(save.status as string) &&
-        (save.endsAt === null || typeof save.endsAt === 'number') &&
-        (save.pausedRemaining === null || typeof save.pausedRemaining === 'number') &&
-            (save.timeLeftAtEnd === null || typeof save.timeLeftAtEnd === 'number') &&
+    ['idle', 'playing', 'paused', 'won', 'lost'].includes(save.status as string) &&
+    (save.endsAt === null || typeof save.endsAt === 'number') &&
+    (save.pausedRemaining === null || typeof save.pausedRemaining === 'number') &&
+    (save.timeLeftAtEnd === null || typeof save.timeLeftAtEnd === 'number') &&
     Array.isArray(save.inventory) &&
     Array.isArray(save.usedItems) &&
     Array.isArray(save.searched) &&
     Array.isArray(save.solved) &&
     typeof save.hintsUsed === 'number' &&
+    Array.isArray(save.hintLog) &&
     typeof save.attempts === 'object' &&
     save.attempts !== null
   );
