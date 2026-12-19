@@ -8,7 +8,8 @@ import Timer from '@/components/hud/Timer';
 import AnswerPanel from '@/components/puzzles/AnswerPanel';  
 import Room from '@/components/room/Room';                   
 import { useGameStore, useHasHydrated } from '@/game/store';
-import type { PuzzleId } from '@/game/types';                
+import type { PuzzleId } from '@/game/types';       
+import Inventory from '@/components/hud/Inventory';         
 
 export default function GameScreen() {
   const router = useRouter();
@@ -65,15 +66,11 @@ export default function GameScreen() {
         <Room onOpenPuzzle={setOpenPuzzle} />                
       </section>
 
-      <footer
+            <footer
         aria-label="Inventory"
-        className="border-t border-neutral-800 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        className="border-t border-neutral-800 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       >
-        <div className="mx-auto flex max-w-3xl gap-2 overflow-x-auto">
-          {[0, 1, 2, 3].map((slot) => (
-            <div key={slot} className="size-14 shrink-0 rounded-lg border border-dashed border-neutral-700" />
-          ))}
-        </div>
+        <Inventory />
       </footer>
 
       <MessageToast />                                       
