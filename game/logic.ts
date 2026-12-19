@@ -119,6 +119,31 @@ export function searchHotspot(state: GameState, hotspotId: HotspotId): ActionRes
   return result(next, `${hotspot.description} You found: ${names}.`, 'success');
 }
 
+export function inspectHotspot(state: GameState, hotspotId: HotspotId): ActionResult {
+  const hotspot = HOTSPOTS[hotspotId];
+  if (hotspot.reveals?.length) return searchHotspot(state, hotspotId);
+
+  const blocked = gameOver(state);
+  if (blocked) return blocked;
+
+  if (!hotspot.puzzle) return result(state, hotspot.description, 'info');
+
+  const puzzle = PUZZLES[hotspot.puzzle];
+  if (state.solved.includes(puzzle.id)) return result(state, puzzle.solvedMessage, 'info');
+  if (!isUnlocked(state, puzzle.id)) return result(state, puzzle.lockedMessage, 'info');
+  return result(state, hotspot.description, 'info');
+}
+
+export function canAttempt(state: GameState, puzzleId: PuzzleId): boolean {
+  const puzzle = PUZZLES[puzzleId];
+  return (
+    state.status === 'playing' &&
+    puzzle.solution !== undefined &&
+    !state.solved.includes(puzzleId) &&
+    isUnlocked(state, puzzleId)
+  );
+}
+
 export function submitAnswer(state: GameState, puzzleId: PuzzleId, answer: string): ActionResult {
   const blocked = gameOver(state);
   if (blocked) return blocked;

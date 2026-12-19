@@ -7,6 +7,7 @@ import {
   checkTimeout,
   createInitialState,
   getHint,
+  inspectHotspot,
   isValidSave,
   pauseGame,
   resumeGame,
@@ -28,6 +29,7 @@ interface GameStore {
   feedback: Feedback | null;
   start: () => void;
   search: (hotspotId: HotspotId) => void;
+  inspect: (hotspotId: HotspotId) => void;
   submit: (puzzleId: PuzzleId, answer: string) => boolean;
   apply: (itemId: ItemId, hotspotId: HotspotId) => boolean;
   select: (itemId: ItemId | null) => void;
@@ -63,6 +65,10 @@ export const useGameStore = create<GameStore>()(
 
         search: (hotspotId) => {
           run(searchHotspot(get().game, hotspotId));
+        },
+        
+        inspect: (hotspotId) => {
+          run(inspectHotspot(get().game, hotspotId));
         },
 
         submit: (puzzleId, answer) => run(submitAnswer(get().game, puzzleId, answer)),

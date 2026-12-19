@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_DURATION_MS, MAX_HINTS } from './data';
 import {
+  canAttempt,
   checkTimeout,
   createInitialState,
   getHint,
+  inspectHotspot,
   isUnlocked,
   isValidSave,
   pauseGame,
@@ -96,6 +98,29 @@ describe('searching', () => {
     const once = searchHotspot(startGame(NOW), 'bookshelf').state;
     const twice = searchHotspot(once, 'bookshelf').state;
     expect(twice.inventory).toEqual(['note']);
+  });
+});
+
+describe('inspecting the room', () => {
+  it('searches hotspots that hide items', () => {
+    expect(inspectHotspot(startGame(NOW), 'bookshelf').state.inventory).toEqual(['note']);
+  });
+
+  it('shows the locked message for a locked puzzle', () => {
+    const result = inspectHotspot(startGame(NOW), 'safe');
+    expect(result.message).toBe('A combination safe. You need a code first.');
+  });
+
+  it('shows the solved message for a solved puzzle', () => {
+    const result = inspectHotspot(playThroughTo('uv'), 'drawer');
+    expect(result.message).toContain('drawer slides open');
+  });
+
+  it('only allows answer puzzles that are unlocked and unsolved', () => {
+    expect(canAttempt(startGame(NOW), 'symbolLock')).toBe(false);
+    expect(canAttempt(playThroughTo('note'), 'symbolLock')).toBe(true);
+    expect(canAttempt(playThroughTo('uv'), 'symbolLock')).toBe(false);
+    expect(canAttempt(playThroughTo('uv'), 'uvReveal')).toBe(false);
   });
 });
 

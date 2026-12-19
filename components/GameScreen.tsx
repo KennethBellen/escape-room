@@ -2,10 +2,13 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-import { HOTSPOTS } from '@/game/data';
-import { useGameStore, useHasHydrated } from '@/game/store';
+import { useEffect, useState } from 'react';                 
+import MessageToast from '@/components/hud/MessageToast';    
 import Timer from '@/components/hud/Timer';
+import AnswerPanel from '@/components/puzzles/AnswerPanel';  
+import Room from '@/components/room/Room';                   
+import { useGameStore, useHasHydrated } from '@/game/store';
+import type { PuzzleId } from '@/game/types';                
 
 export default function GameScreen() {
   const router = useRouter();
@@ -13,8 +16,9 @@ export default function GameScreen() {
   const status = useGameStore((store) => store.game.status);
   const pause = useGameStore((store) => store.pause);
   const resume = useGameStore((store) => store.resume);
+  const [openPuzzle, setOpenPuzzle] = useState<PuzzleId | null>(null);  
 
-    useEffect(() => {
+  useEffect(() => {
     if (hydrated && status === 'idle') router.replace('/');
   }, [hydrated, status, router]);
 
@@ -58,16 +62,7 @@ export default function GameScreen() {
       </header>
 
       <section aria-label="Room" className="flex-1 overflow-y-auto p-4">
-        <div className="mx-auto grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3">
-          {Object.values(HOTSPOTS).map((hotspot) => (
-            <div
-              key={hotspot.id}
-              className="flex min-h-28 items-center justify-center rounded-xl border border-neutral-800 p-3 text-center"
-            >
-              {hotspot.label}
-            </div>
-          ))}
-        </div>
+        <Room onOpenPuzzle={setOpenPuzzle} />                
       </section>
 
       <footer
@@ -80,6 +75,11 @@ export default function GameScreen() {
           ))}
         </div>
       </footer>
+
+      <MessageToast />                                       
+      {openPuzzle && status === 'playing' && (               
+        <AnswerPanel puzzleId={openPuzzle} onClose={() => setOpenPuzzle(null)} />
+      )}
     </main>
   );
 }
