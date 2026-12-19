@@ -1,11 +1,13 @@
 'use client';
 
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useGameStore } from '@/game/store';
 
 const DIGITS = 10;
 const STEP = 360 / DIGITS;
 const CODE_LENGTH = 4;
+
+type Status = 'entering' | 'wrong' | 'open';
 
 function wrap(value: number) {
   return ((value % DIGITS) + DIGITS) % DIGITS;
@@ -13,6 +15,91 @@ function wrap(value: number) {
 
 function snap(rotation: number) {
   return Math.round(rotation / STEP) * STEP;
+}
+
+function DialFace() {
+  return (
+    <svg viewBox="0 0 200 200" className="size-full" aria-hidden="true">
+      <defs>
+        <radialGradient id="dial-face" cx="40%" cy="35%" r="75%">
+          <stop offset="0%" stopColor="#4b5563" />
+          <stop offset="100%" stopColor="#111827" />
+        </radialGradient>
+        <radialGradient id="dial-knob" cx="35%" cy="30%" r="80%">
+          <stop offset="0%" stopColor="#e5e7eb" />
+          <stop offset="60%" stopColor="#9ca3af" />
+          <stop offset="100%" stopColor="#4b5563" />
+        </radialGradient>
+        <linearGradient id="dial-rim" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#d1d5db" />
+          <stop offset="100%" stopColor="#4b5563" />
+        </linearGradient>
+      </defs>
+
+      <circle cx="100" cy="100" r="99" fill="url(#dial-rim)" />
+      {Array.from({ length: 72 }, (_, index) => (
+        <rect
+          key={index}
+          x="99"
+          y="1"
+          width="2"
+          height="7"
+          fill="#1f2937"
+          opacity="0.55"
+          transform={`rotate(${index * 5} 100 100)`}
+        />
+      ))}
+
+      <circle cx="100" cy="100" r="88" fill="url(#dial-face)" stroke="#030712" strokeWidth="2" />
+
+      {Array.from({ length: 50 }, (_, index) => {
+        const major = index % 5 === 0;
+        return (
+          <rect
+            key={index}
+            x={major ? 98.5 : 99.25}
+            y="14"
+            width={major ? 3 : 1.5}
+            height={major ? 12 : 6}
+            fill={major ? '#f3f4f6' : '#9ca3af'}
+            transform={`rotate(${index * 7.2} 100 100)`}
+          />
+        );
+      })}
+
+      {Array.from({ length: DIGITS }, (_, digit) => (
+        <text
+          key={digit}
+          x="100"
+          y="46"
+          textAnchor="middle"
+          fontSize="17"
+          fontWeight="700"
+          fontFamily="ui-monospace, monospace"
+          fill="#f9fafb"
+          transform={`rotate(${digit * STEP} 100 100)`}
+        >
+          {digit}
+        </text>
+      ))}
+
+      <circle cx="100" cy="100" r="36" fill="url(#dial-knob)" stroke="#111827" strokeWidth="2" />
+      {Array.from({ length: 16 }, (_, index) => (
+        <line
+          key={index}
+          x1="100"
+          y1="66"
+          x2="100"
+          y2="74"
+          stroke="#374151"
+          strokeWidth="2"
+          transform={`rotate(${index * 22.5} 100 100)`}
+        />
+      ))}
+      <circle cx="100" cy="100" r="12" fill="#6b7280" stroke="#111827" strokeWidth="2" />
+      <rect x="98" y="66" width="4" height="16" rx="2" fill="#f59e0b" />
+    </svg>
+  );
 }
 
 interface SafeDialProps {
@@ -24,12 +111,26 @@ export default function SafeDial({ onClose }: SafeDialProps) {
   const [rotation, setRotation] = useState(0);
   const [entered, setEntered] = useState<number[]>([]);
   const [dragging, setDragging] = useState(false);
-  const [shaking, setShaking] = useState(false);
+  const [status, setStatus] = useState<Status>('entering');
 
   const rotationRef = useRef(0);
   const lastAngleRef = useRef(0);
 
   const value = wrap(Math.round(-rotation / STEP));
+
+  useEffect(() => {
+    if (status === 'open') {
+      const id = setTimeout(onClose, 900);
+      return () => clearTimeout(id);
+    }
+    if (status === 'wrong') {
+      const id = setTimeout(() => {
+        setEntered([]);
+        setStatus('entering');
+      }, 700);
+      return () => clearTimeout(id);
+    }
+  }, [status, onClose]);
 
   function applyRotation(next: number) {
     rotationRef.current = next;
@@ -37,24 +138,27 @@ export default function SafeDial({ onClose }: SafeDialProps) {
   }
 
   function turn(steps: number) {
+    if (status === 'open') return;
     applyRotation(snap(rotationRef.current) - steps * STEP);
   }
 
   function setDigit() {
+    if (status !== 'entering') return;
     const next = [...entered, value];
 
     if (next.length < CODE_LENGTH) {
       setEntered(next);
+      setStatus('entering');
       return;
     }
 
+    setEntered(next);
     if (submit('safeDial', next.join(''))) {
-      onClose();
+      setStatus('open');
       return;
     }
 
-    setEntered([]);
-    setShaking(true);
+    setStatus('wrong');
   }
 
   function pointerAngle(event: PointerEvent<HTMLDivElement>) {
@@ -65,6 +169,7 @@ export default function SafeDial({ onClose }: SafeDialProps) {
   }
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (status === 'open') return;
     event.currentTarget.setPointerCapture(event.pointerId);
     lastAngleRef.current = pointerAngle(event);
     setDragging(true);
@@ -93,43 +198,63 @@ export default function SafeDial({ onClose }: SafeDialProps) {
     event.preventDefault();
   }
 
+  const slotColors: Record<Status, string> = {
+    entering: 'border-amber-500/40 text-amber-300',
+    wrong: 'border-red-500 text-red-400',
+    open: 'border-emerald-400 text-emerald-300',
+  };
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="safe-dial-title"
-      className="fixed inset-0 z-30 flex items-end justify-center bg-black/70 p-4 sm:items-center"
+      className="fixed inset-0 z-30 flex items-end justify-center bg-black/75 p-4 sm:items-center"
     >
-      <div className="w-full max-w-sm space-y-5 rounded-xl border border-neutral-800 bg-neutral-900 p-5">
-        <div className="space-y-1 text-center">
-          <h2 id="safe-dial-title" className="text-lg font-semibold">
+      <div className="relative w-full max-w-sm overflow-hidden rounded-2xl border-4 border-neutral-950 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 p-5 shadow-2xl">
+        {['top-3 left-3', 'top-3 right-3', 'bottom-3 left-3', 'bottom-3 right-3'].map((position) => (
+          <span
+            key={position}
+            aria-hidden="true"
+            className={`absolute ${position} size-3 rounded-full border border-slate-900 bg-gradient-to-br from-slate-300 to-slate-500`}
+          />
+        ))}
+
+        <div className="mb-4 text-center">
+          <h2 id="safe-dial-title" className="text-xs font-bold tracking-[0.35em] text-slate-300 uppercase">
             Wall safe
           </h2>
-          <p className="text-sm text-neutral-400">
-            Turn the dial and press Set for each of the 4 digits.
-          </p>
+          <p className="mt-1 text-sm text-slate-300/80">Turn the dial, then press Set for each digit.</p>
         </div>
 
         <div
+          aria-live="polite"
           aria-label={`Code entered: ${entered.length} of ${CODE_LENGTH} digits`}
-          onAnimationEnd={() => setShaking(false)}
-          className={`flex justify-center gap-2 ${shaking ? 'motion-safe:animate-shake' : ''}`}
+          className={`mb-5 flex justify-center gap-2 rounded-xl border-2 border-slate-900 bg-slate-950 p-2 shadow-inner ${
+            status === 'wrong' ? 'motion-safe:animate-shake' : ''
+          }`}
         >
-          {Array.from({ length: CODE_LENGTH }, (_, index) => (
-            <span
-              key={index}
-              className="flex size-11 items-center justify-center rounded-lg border border-neutral-700 bg-neutral-950 font-mono text-xl"
-            >
-              {entered[index] ?? ''}
-            </span>
-          ))}
+          {Array.from({ length: CODE_LENGTH }, (_, index) => {
+            const active = status === 'entering' && index === entered.length;
+            return (
+              <span
+                key={index}
+                className={`flex h-12 w-10 items-center justify-center rounded-md border-2 bg-gradient-to-b from-neutral-900 to-black font-mono text-2xl font-bold transition-colors ${
+                  slotColors[status]
+                } ${active ? 'border-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.45)]' : ''}`}
+              >
+                {entered[index] ?? ''}
+              </span>
+            );
+          })}
         </div>
 
-        <div className="relative mx-auto flex size-60 items-center justify-center">
+        <div className="relative mx-auto mb-5 size-60">
           <div
             aria-hidden="true"
-            className="absolute top-0 left-1/2 z-10 -translate-x-1/2 border-x-8 border-t-[12px] border-x-transparent border-t-amber-400"
+            className="absolute -top-1 left-1/2 z-10 -translate-x-1/2 border-x-[10px] border-t-[16px] border-x-transparent border-t-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.7)]"
           />
+          <div className="absolute inset-2 rounded-full bg-black/40 blur-md" aria-hidden="true" />
           <div
             role="slider"
             tabIndex={0}
@@ -143,44 +268,36 @@ export default function SafeDial({ onClose }: SafeDialProps) {
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
             style={{ transform: `rotate(${rotation}deg)` }}
-            className={`relative size-52 cursor-grab touch-none rounded-full border-4 border-neutral-600 bg-neutral-800 shadow-inner select-none active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 ${
+            className={`absolute inset-3 cursor-grab touch-none rounded-full select-none active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 ${
               dragging ? '' : 'transition-transform duration-150'
             }`}
           >
-            {Array.from({ length: DIGITS }, (_, digit) => (
-              <span
-                key={digit}
-                style={{ transform: `rotate(${digit * STEP}deg) translateY(-5.25rem)` }}
-                className="absolute top-1/2 left-1/2 -mt-3 -ml-3 flex size-6 items-center justify-center font-mono text-lg"
-              >
-                {digit}
-              </span>
-            ))}
-            <span className="absolute top-1/2 left-1/2 size-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-neutral-500 bg-neutral-700" />
+            <DialFace />
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="mb-3 grid grid-cols-[auto_1fr_auto] items-center gap-3">
           <button
             type="button"
             onClick={() => turn(-1)}
             aria-label="Turn left"
-            className="min-h-11 rounded-lg border border-neutral-700 text-xl"
+            className="flex size-12 items-center justify-center rounded-full border-2 border-slate-900 bg-gradient-to-b from-slate-400 to-slate-600 text-lg text-slate-900 shadow active:translate-y-px"
           >
             ◀
           </button>
           <button
             type="button"
             onClick={setDigit}
-            className="min-h-11 rounded-lg bg-amber-400 font-semibold text-neutral-950"
+            disabled={status === 'open'}
+            className="min-h-12 rounded-xl border-2 border-amber-700 bg-gradient-to-b from-amber-300 to-amber-500 font-bold tracking-wider text-neutral-950 shadow active:translate-y-px disabled:opacity-60"
           >
-            Set {value}
+            {status === 'open' ? 'UNLOCKED' : `SET ${value}`}
           </button>
           <button
             type="button"
             onClick={() => turn(1)}
             aria-label="Turn right"
-            className="min-h-11 rounded-lg border border-neutral-700 text-xl"
+            className="flex size-12 items-center justify-center rounded-full border-2 border-slate-900 bg-gradient-to-b from-slate-400 to-slate-600 text-lg text-slate-900 shadow active:translate-y-px"
           >
             ▶
           </button>
@@ -189,16 +306,19 @@ export default function SafeDial({ onClose }: SafeDialProps) {
         <div className="flex gap-2">
           <button
             type="button"
-            onClick={() => setEntered([])}
-            disabled={entered.length === 0}
-            className="min-h-11 flex-1 rounded-lg border border-neutral-700 disabled:opacity-40"
+            onClick={() => {
+              setEntered([]);
+              setStatus('entering');
+            }}
+            disabled={entered.length === 0 || status === 'open'}
+            className="min-h-11 flex-1 rounded-lg border border-slate-900 bg-slate-800/70 text-sm text-slate-200 disabled:opacity-40"
           >
             Clear
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 flex-1 rounded-lg border border-neutral-700"
+            className="min-h-11 flex-1 rounded-lg border border-slate-900 bg-slate-800/70 text-sm text-slate-200"
           >
             Close
           </button>

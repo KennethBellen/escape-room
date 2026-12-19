@@ -22,6 +22,7 @@ interface RoomProps {
 }
 
 const SCENE_CENTER: Point = { x: SCENE_WIDTH / 2, y: SCENE_HEIGHT / 2 };
+const TOUCH_OFFSET = 180;
 
 export default function Room({ onOpenPuzzle }: RoomProps) {
   const game = useGameStore((store) => store.game);
@@ -41,32 +42,34 @@ export default function Room({ onOpenPuzzle }: RoomProps) {
   function moveBeam(event: PointerEvent<HTMLDivElement>) {
     if (!flashlightOn) return;
     const rect = event.currentTarget.getBoundingClientRect();
+    const fingerOffset = event.pointerType === 'touch' ? TOUCH_OFFSET : 0;
     const point = {
       x: ((event.clientX - rect.left) / rect.width) * SCENE_WIDTH,
-      y: ((event.clientY - rect.top) / rect.height) * SCENE_HEIGHT,
+      y: ((event.clientY - rect.top) / rect.height) * SCENE_HEIGHT - fingerOffset,
     };
     setBeamPosition(point);
     if (isInside(point, HOTSPOT_AREAS.painting)) revealWithUv();
   }
 
   function handleClick(hotspotId: HotspotId) {
-    if (flashlightOn) {
-      if (hotspotId === 'painting') {
-        setBeamPosition(centerOf(HOTSPOT_AREAS.painting));
-        revealWithUv();
-      }
-      return;
-    }
-
-    if (game.selectedItem) {
-      apply(game.selectedItem, hotspotId);
-      select(null);
+    if (flashlightOn && hotspotId === 'painting') {
+      setBeamPosition(centerOf(HOTSPOT_AREAS.painting));
+      revealWithUv();
       return;
     }
 
     const puzzleId = HOTSPOTS[hotspotId].puzzle;
     if (puzzleId && canAttempt(game, puzzleId)) {
+      if (game.selectedItem) select(null);
       onOpenPuzzle(puzzleId);
+      return;
+    }
+
+    if (flashlightOn) return;
+
+    if (game.selectedItem) {
+      apply(game.selectedItem, hotspotId);
+      select(null);
       return;
     }
 
