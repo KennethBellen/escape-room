@@ -44,7 +44,6 @@ interface Material {
 const WOOD: Material = { front: 'url(#wood)', top: '#b47e58', side: '#5a3925', bottom: '#43291a', grain: true };
 const STEEL: Material = { front: 'url(#steel)', top: '#c3ccda', side: '#4b5466', bottom: '#373e4c' };
 const DARK: Material = { front: '#151a26', top: '#3a4256', side: '#202634', bottom: '#11151f' };
-const FRAME: Material = { front: 'url(#gold)', top: '#e0b96d', side: '#7c5a2a', bottom: '#5e4320' };
 
 function Solid({
   x1,
