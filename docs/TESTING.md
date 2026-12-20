@@ -79,6 +79,17 @@ Run the unit tests with `npm test`.
 
 _Write which one was hardest for you and why. Suggestion: ER-09 (save, restore and pausing), because the timer had to survive refreshes, closing the browser and leaving the game, and the first attempt broke the Rules of Hooks. Describe it in your own words._
 
+## Alternative solutions considered
+
+| Problem | Options considered | Chosen | Why |
+| --- | --- | --- | --- |
+| Shared game state | React Context, Redux, Zustand | Zustand | No Provider, components re-render only for the values they select, and `persist` gives saving in a few lines. Redux was more setup than one room needs |
+| Timer | Count down a number every second, or store the end time | Store `endsAt` | A counted number drifts and stops in background tabs; `endsAt - now` is always right, even after a refresh |
+| Safe input | A text box for the code, or a dial | A dial (`SafeDial`) | Feels like a real safe and covers ER-10; buttons and arrow keys keep it usable without dragging |
+| Phones held upright | Force landscape, show a "rotate" message, or support both | Support both | Browsers cannot lock orientation on iPhones; upright scrolls the room, sideways gets a side layout |
+| 3D look | Isometric (angled) room, or 3D objects in a front view | 3D objects in a front view | Keeps every object easy to see and tap; the isometric version was tried and rejected |
+| Sound | Audio files, or sounds made in code | Web Audio API | No files to find or license, tiny to load, and easy to change |
+
 ## Using AI for debugging
 
 I described each problem and shared the error message, a screenshot, or the saved data in localStorage. Before changing code, I checked the evidence the AI pointed to, for example confirming in localStorage that the status still said `"playing"`, so I knew the cause before applying the fix. I then confirmed each fix with `npm test` and by repeating the steps that caused the bug.
