@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useGameStore } from '@/game/store';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
+import { sounds } from '@/sound/sounds';
 
 const SYMBOLS = [
   { id: 'square', glyph: '■', label: 'Square' },
@@ -30,6 +31,7 @@ export default function SymbolLock({ onClose }: SymbolLockProps) {
   const [shaking, setShaking] = useState(false);
 
   function press(id: SymbolId) {
+    sounds.click();
     const next = [...entered, id];
 
     if (next.length < CODE_LENGTH) {

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useGameStore } from '@/game/store';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
+import { sounds } from '@/sound/sounds';
 
 const DIGITS = 10;
 const STEP = 360 / DIGITS;
@@ -135,6 +136,7 @@ export default function SafeDial({ onClose }: SafeDialProps) {
   }, [status, onClose]);
 
   function applyRotation(next: number) {
+    if (wrap(Math.round(-next / STEP)) !== wrap(Math.round(-rotationRef.current / STEP))) sounds.dial();
     rotationRef.current = next;
     setRotation(next);
   }
@@ -146,6 +148,7 @@ export default function SafeDial({ onClose }: SafeDialProps) {
 
   function setDigit() {
     if (status !== 'entering') return;
+    sounds.click();
     const next = [...entered, value];
 
     if (next.length < CODE_LENGTH) {

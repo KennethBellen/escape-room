@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import GameSounds from '@/components/GameSounds';
 import HintButton from '@/components/hud/HintButton';
 import Inventory from '@/components/hud/Inventory';
 import MessageToast from '@/components/hud/MessageToast';
+import SoundToggle from '@/components/hud/SoundToggle';
 import Timer from '@/components/hud/Timer';
 import EndScreen from '@/components/modals/EndScreen';
 import SafeDial from '@/components/puzzles/SafeDial';
@@ -60,8 +62,12 @@ export default function GameScreen() {
           ← Menu
         </Link>
         <Timer />
-        <HintButton />
+        <div className="flex items-center gap-2 short-landscape:flex-col">
+          <SoundToggle />
+          <HintButton />
+        </div>
       </header>
+      <GameSounds />
 
       <section
         aria-label="Room"
