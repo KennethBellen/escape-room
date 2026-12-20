@@ -1,14 +1,15 @@
 # Requirements Analysis
 
-> Assessment section 6.1. Replace every _italic prompt_ with your own words.
+> Assessment section 6.1.
 
 ## How I understood the brief
 
-I understood that the Escape Room is not mainly about the game itself. It tests whether I can build parts that depend on each other: each puzzle needs something from the one before, and the player must not be able to skip steps. So I treated it as a state management and logic problem first, and a visual design problem second.
+I understood that the Escape Room is not mainly about the game itself. It tests whether I can build parts that depend on each other: each puzzle needs something from the one before, items move in and out of the inventory, and the player must never be able to skip a step. So I treated it as a state management and logic problem first, and a visual design problem second.
 
 ## Breaking it into tasks
 
 I split the work so that each step could be tested before the next one started:
+
 1. Plan the puzzle chain on paper
 2. Define types and game data (`game/types.ts`, `game/data.ts`)
 3. Write the rules as pure functions with tests (`game/logic.ts`)
@@ -18,9 +19,7 @@ I split the work so that each step could be tested before the next one started:
 
 ## Puzzle dependency chain
 
-Bookshelf (find note) → Symbol lock (gives UV flashlight) → Painting under UV (reveals code) → Safe dial (gives fuse + keycard) → Power panel (uses fuse) → Exit door (uses keycard) → Escape
-
-_Add your drawing or a screenshot of it here if you like._
+Bookshelf (find note) → Symbol lock (gives UV flashlight) → Painting under UV (reveals code) → Safe dial (gives backup battery + keycard) → Emergency power unit (uses battery) → Exit door (uses keycard) → Escape
 
 ## Requirement mapping
 
@@ -39,8 +38,8 @@ _Add your drawing or a screenshot of it here if you like._
 
 ## Priorities
 
-I built the logic before the visuals. On day 1, I finished the rules with unit tests, the store, and a simple version of every screen, so all ten requirements (ER-01 to ER-10) worked and were deployed. On day 2, I improved the design: the 3D room, sound, the title and intro screens, and the phone layouts. This way, if I ran out of time, I would still have a complete working game instead of a nice-looking one that doesn't work.
+I built the logic before the visuals. On day 1, I finished the rules with unit tests, the store, and a simple version of every screen, so all ten requirements (ER-01 to ER-10) worked and were deployed. On day 2, I improved the design: the 3D room, sound, the title and intro screens, and the phone layouts. This way, if I ran out of time, I would still have a complete working game instead of a nice-looking one that does not work.
 
 ## How AI helped with the analysis
 
-I gave Claude the full assessment PDF and asked it to compare the three exercises. It explained the trade-offs, and I chose the Escape Room based on my own situation: I am applying for a frontend role and wanted something I could finish and polish. I then used it to turn the ten requirements into a puzzle chain where each step depends on the last, and checked that every requirement had a place in the plan (see Example 1 in AI_LOG.md).
+I gave Claude the full assessment PDF and asked it to compare the three exercises. It explained the trade-offs, and I chose the Escape Room based on my own situation: I am applying for a frontend role and wanted something I could finish and polish. I then used it to turn the ten requirements into a puzzle chain where each step depends on the last, and checked that every requirement had a place in the plan (see Example 1 in [AI_LOG.md](AI_LOG.md)).
