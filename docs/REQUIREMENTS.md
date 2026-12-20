@@ -33,7 +33,7 @@ _Add your drawing or a screenshot of it here if you like._
 | ER-04 | Unlocking mechanism | `game/logic.ts` (`isUnlocked`) | Done |
 | ER-05 | Countdown timer | `hooks/useCountdown.ts`, `components/hud/Timer.tsx` | Done |
 | ER-06 | Hint system | `game/logic.ts` (`getHint`), `HintButton.tsx` | Done |
-| ER-07 | Dynamic feedback | `components/hud/MessageToast.tsx`, shake animation, timer warning | Done |
+| ER-07 | Dynamic feedback | `components/hud/MessageToast.tsx`, shake animation, timer warning, sound effects (`hooks/useGameSounds.ts`) | Done |
 | ER-08 | Mission completion | `checkTimeout`, `recordEnd` in `game/logic.ts`; `components/modals/EndScreen.tsx` | Done |
 | ER-09 | Save, restore, restart | `persist` in `game/store.ts`, `pauseGame`/`resumeGame`, Continue and Play again | Done |
 | ER-10 | Custom component | `components/puzzles/SafeDial.tsx` (also `SymbolLock.tsx`) | Done |

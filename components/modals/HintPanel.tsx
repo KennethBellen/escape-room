@@ -30,7 +30,7 @@ export default function HintPanel({ onClose }: HintPanelProps) {
       aria-labelledby="hint-title"
       className="fixed inset-0 z-30 flex justify-center overflow-y-auto bg-black/70 p-4"
     >
-      <div className="w-full max-w-sm space-y-4 rounded-xl border border-neutral-800 bg-neutral-900 p-5 mt-auto sm:my-auto">
+      <div className="w-full max-w-sm space-y-4 rounded-xl border border-neutral-800 bg-neutral-900 p-5 my-auto">
         <div className="flex items-baseline justify-between">
           <h2 id="hint-title" className="text-lg font-semibold">
             Hints

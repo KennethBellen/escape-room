@@ -12,18 +12,21 @@ I chose a brownout because it is familiar in the Philippines, so the setting fee
 
 | Choice | Decision | Why |
 | --- | --- | --- |
-| Art | A hand-drawn SVG room in a flat illustration style: dark outlines, highlights, shadows and props (plants, globe, books, lamp) | Matches the quality of the reference image in the brief, stays sharp on every screen, and is small to load |
-| Lighting | Very dark during the brownout with a pulsing red alarm light; warm lamp light once power is restored | The darkness is the story. Restoring power visibly changes the room, which rewards the player |
+| Art | A hand-drawn SVG room seen from the front in one-point perspective. Every object is a 3D box with visible top and side faces: the bookshelf, safe, power panel, desk with a drawer that slides out, and the exit door on the right wall | The example image in the brief is flat, so 3D objects make the room look like my own. A straight-on view keeps every object easy to see and tap. SVG stays sharp on every screen and is small to load |
+| Lighting | Very dark during the brownout with a pulsing red alarm light; a warm ceiling light once power is restored, and light spills through the doorway on escape | The darkness is the story. Restoring power visibly changes the room, which rewards the player |
 | Colours | Slate blue walls, warm wood, amber for interactive highlights, purple for UV, green for "power on", red for alarm and danger | Each colour has one meaning, so players learn it quickly |
 | Typography | System sans-serif for text, monospace for codes and the countdown | Monospace digits do not shift as they change and read like a real display |
-| Timer | A glowing yellow digital display above the exit door, turning red under 2 minutes | The countdown is part of the room instead of a separate box, and it is the brightest thing in the dark |
-| Title screen | Flickering title with a red alarm glow | Sets the brownout mood before the game starts |
+| Timer | A glowing yellow digital display on the wall next to the exit door, turning red under 2 minutes | The countdown is part of the room instead of a separate box, and it is the brightest thing in the dark |
+| Title screen | Only the flickering title, "An escape room game" and the menu, over a blurred view of the dark room with a red alarm glow | Sets the mood without text to read; the story is saved for the intro |
+| Intro | A "facility alert" terminal whose log lines appear one by one, then the story and four how-to-play icons | Feels like part of the world instead of an instructions page |
+| Sound | Sound effects generated in code: a low hum during the brownout, clicks, a buzz for wrong answers, a chime for progress, a clunk when the safe opens, a power-up sound, a clock tick in the last 2 minutes, and win and lose chords | Not required by the brief, but it makes the room feel real and makes feedback (ER-07) clearer. The hum stopping when power returns rewards the player |
 
 ## Layout
 
 - **Title screen**, then an **intro** that tells the story and explains how to play. The timer only starts when the player presses Start.
-- **Game screen:** a slim top bar (Menu on the left, hints on the right), the room in the middle, and the inventory at the bottom within thumb reach on phones.
-- Puzzles, item details and hints open as panels. On phones they slide up from the bottom; on larger screens they are centred.
+- **Game screen:** a slim top bar (Menu on the left, sound and hints on the right), the room in the middle, and the inventory at the bottom within thumb reach on phones.
+- Puzzles, item details and hints open as panels in the centre of the screen.
+- Messages appear near the top of the screen and let taps pass through, so they never cover the buttons of an open panel.
 
 ## Interaction patterns
 
@@ -40,6 +43,7 @@ I chose a brownout because it is familiar in the Philippines, so the setting fee
 
 - Built mobile-first and tested at 375px, 768px and 1280px, and on a real phone.
 - The room keeps its 16:10 shape so objects stay in place. On narrow phones held upright it keeps a minimum width and scrolls sideways ("Swipe sideways to look around the room"). I chose this over forcing landscape because browsers cannot lock orientation on iPhones, and most people hold their phone upright.
+- **Phones turned sideways:** the screen is short, so the top bar and the inventory move into a narrow column on the right and the room fills the rest. The room is sized with container query units so it fits both the width and the height without scrolling.
 - Touch targets are at least 44px where possible; the safe dial and flashlight disable page scrolling while dragging.
 - `h-dvh` and safe-area padding keep the inventory visible above phone browser bars and the iPhone home bar.
 
@@ -49,12 +53,15 @@ I chose a brownout because it is familiar in the Philippines, so the setting fee
 - Keyboard players can Tab between objects (the focused object glows), turn the dial with the arrow keys, and close any panel with Escape.
 - The hidden header timer keeps `role="timer"` for screen readers.
 - Feedback never relies on colour alone: messages are written out, and the selected item uses `aria-pressed`.
+- Sound is never the only feedback: every sound has a written message or a visual change with it. The mute button uses `aria-pressed` and the choice is remembered.
 - Animations (shake, flicker, pulsing alarm) only run for players who have not turned on "reduce motion".
 
 ## AI in the design process
 
 - I asked the AI to match the quality of the example image in the brief. Its first drawing was flat shapes; I pointed out it was not good enough, and the second version added depth, outlines and props.
 - I made several design calls myself and had the AI implement them: a darker brownout, a movable UV flashlight instead of the code just appearing, glowing outlines only on hover or tap, the note as a hidden object, the countdown on the door, a light bulb icon for hints, and a hint panel to reread hints.
-- I accepted the AI's suggestion to keep portrait playable instead of forcing landscape.
+- I accepted the AI's suggestion to keep portrait playable instead of forcing landscape, and later asked for a proper layout when the phone is turned sideways.
+- When I asked for the room to look "more 3D", the AI first redrew it as an isometric (angled) room. That was not what I meant: I wanted the objects to look 3D while the view stayed straight-on. I explained, and it was rebuilt in one-point perspective (see [AI_LOG.md](AI_LOG.md)).
+- I checked whether the brief required sound (it does not), then decided to add it anyway for immersion, with a mute button.
 
 _Review this file and change anything that does not match what you think. Add one or two sentences on what you are proudest of._

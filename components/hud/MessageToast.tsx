@@ -16,19 +16,20 @@ export default function MessageToast() {
 
   useEffect(() => {
     if (!feedback) return;
-        const duration = Math.max(4000, feedback.message.length * 60);
-        const id = setTimeout(clearFeedback, duration);
+    const duration = Math.max(4000, feedback.message.length * 60);
+    const id = setTimeout(clearFeedback, duration);
+    return () => clearTimeout(id);
   }, [feedback, clearFeedback]);
 
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-28 z-40 flex justify-center px-4"
+      className="pointer-events-none fixed inset-x-0 top-20 z-40 flex justify-center px-4"
     >
       {feedback && (
         <p
           key={feedback.id}
-          className={`pointer-events-auto max-w-md rounded-lg border px-4 py-3 text-sm shadow-lg ${TONE_STYLES[feedback.tone]}`}
+          className={`max-w-md rounded-lg border px-4 py-3 text-sm shadow-lg ${TONE_STYLES[feedback.tone]}`}
         >
           {feedback.message}
         </p>

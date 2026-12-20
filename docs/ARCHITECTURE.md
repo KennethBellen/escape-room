@@ -30,15 +30,19 @@ game/
   logic.test.ts         unit tests (Vitest)
   store.ts              Zustand store, persistence, useHasHydrated
 components/
-  TitleMenu.tsx, StartButton.tsx, GameScreen.tsx
-  room/                 Room, RoomArt (SVG drawing), Hotspot, layout
-  hud/                  Timer, HintButton, Inventory, MessageToast
+  TitleMenu.tsx, StartButton.tsx, GameScreen.tsx, SceneBackdrop.tsx, GameSounds.tsx
+  room/                 Room, RoomArt (SVG drawing), Hotspot, layout, perspective
+  hud/                  Timer, HintButton, SoundToggle, Inventory, MessageToast
   puzzles/              SymbolLock, SafeDial
   modals/               ItemInspect, HintPanel, EndScreen
 hooks/
   useCountdown.ts       ticking clock
   useGameClock.ts       time left, display text and warning state
   useEscapeKey.ts       close panels with Escape
+  useGameSounds.ts      plays sounds when the game state changes
+sound/
+  sounds.ts             sound effects made with the Web Audio API
+  soundStore.ts         mute setting (saved separately from the game)
 docs/
 ```
 
@@ -91,8 +95,19 @@ The timer stores `endsAt`, the moment time runs out, instead of counting down a 
 
 - `RoomArt` is one SVG on a 1600 × 1000 grid. It is decoration only (`aria-hidden`, `pointer-events-none`).
 - Invisible `<button>`s sit on top, placed from `layout.ts` in percentages so they line up at any size.
+- **3D objects:** `perspective.ts` has a `project(x, y, z)` function. `z` is how far an object sticks out from the back wall; the further out, the bigger it is drawn and the further it moves away from the vanishing point in the middle of the room. A `Solid` component uses it to draw a box's front, top and side faces, and only the faces the player can see.
+- The clickable areas in `layout.ts` are calculated from the same `project` function (`screenBounds`), so a button always covers the object it belongs to.
+- `SceneBackdrop` reuses `RoomArt`, blurred, behind the title and intro screens.
 - SVG layers are drawn in order: room, darkness, countdown, red alarm, object glow, UV beam.
 - The UV flashlight uses an SVG **mask** to cut a hole in the darkness and a **clipPath** so hidden ink only shows inside the beam.
+
+## Sound
+
+- `sound/sounds.ts` creates every sound in code with the **Web Audio API**: an oscillator makes a tone (its pitch and wave shape decide the sound), and a gain node fades it in and out so it does not click. The safe's clunk is random noise through a low-pass filter. There are no audio files.
+- Browsers block sound until the player taps or presses a key, so `unlockAudio` starts the audio on the first interaction.
+- `useGameSounds` subscribes to the game store and compares the new state with the previous one. For example, when `fuseBox` appears in `solved`, it plays the power-up sound. The game logic did not change, and no tests had to change.
+- The hook lives in `<GameSounds />`, a component that renders nothing, so the clock tick (which updates every second) only re-renders that component and not the whole screen.
+- The mute setting is a second, small Zustand store with its own localStorage key, so it is not part of the game save.
 
 ## Next.js App Router
 
@@ -113,7 +128,11 @@ The timer stores `endsAt`, the moment time runs out, instead of counting down a 
 | SVG (masks, clip paths, filters) | `RoomArt`, `SafeDial` | The illustrated room, glows and the flashlight |
 | Conditional rendering | Throughout | The room and panels change with the game state |
 | Accessibility (ARIA, keyboard) | Hotspots, dial, panels | Usable with a keyboard and screen reader |
-| Animations | Tailwind keyframes | Shake, flicker, pulse, all respecting reduce motion |
+| Animations | Tailwind keyframes | Shake, flicker, pulse, fade-up, all respecting reduce motion |
+| Perspective projection | `perspective.ts`, `RoomArt` | Draw 3D-looking objects from simple 3D coordinates |
+| Web Audio API | `sound/sounds.ts` | Sound effects without audio files |
+| Store subscriptions | `useGameSounds` | React to changes in the game without touching the rules |
+| Custom variants and container queries | `globals.css`, `GameScreen`, `Room` | A sideways-phone layout and a room that fits its space |
 
 ## How AI influenced the architecture
 

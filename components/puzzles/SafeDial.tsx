@@ -216,7 +216,7 @@ export default function SafeDial({ onClose }: SafeDialProps) {
       aria-labelledby="safe-dial-title"
       className="fixed inset-0 z-30 flex justify-center overflow-y-auto bg-black/75 p-4"
     >
-      <div className="relative mt-auto w-full max-w-sm overflow-hidden rounded-2xl border-4 border-neutral-950 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 p-5 shadow-2xl sm:my-auto short-landscape:grid short-landscape:max-w-2xl short-landscape:grid-cols-[auto_minmax(0,1fr)] short-landscape:items-center short-landscape:gap-x-6">
+      <div className="relative my-auto w-full max-w-sm overflow-hidden rounded-2xl border-4 border-neutral-950 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 p-5 shadow-2xl short-landscape:grid short-landscape:max-w-2xl short-landscape:grid-cols-[auto_minmax(0,1fr)] short-landscape:items-center short-landscape:gap-x-6">
         {['top-3 left-3', 'top-3 right-3', 'bottom-3 left-3', 'bottom-3 right-3'].map((position) => (
           <span
             key={position}

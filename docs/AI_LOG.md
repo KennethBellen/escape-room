@@ -86,3 +86,29 @@
 - **Modification:** _Write what you decided: keep portrait, add an optional tip, or block portrait._
 - **Verification:** _Write how you tested it on your phone._
 - **Learning:** _Write what you learned._
+
+---
+
+## Example 7: "Make it more 3D" (fixing a misunderstanding)
+
+- **Problem or objective:** My room looked too similar to the example image in the brief. I wanted the drawing to look more unique and more 3D.
+- **AI tool:** Claude
+- **Prompt (summary):** "Can we make the drawings more unique or 3D? Our current one is almost the same as the example image in the instructions." It offered a few styles, and I picked "Isometric 3D look".
+- **AI recommendation:** It redrew the whole room in isometric view: the room seen from an angle, with the walls meeting in a corner.
+- **Evaluation:** It looked 3D, but it was not what I meant. I wanted the objects themselves to look 3D while the room stayed facing the player. The angled view also changed where every object sat, so all the tap areas had to move.
+- **Modification:** I explained: "not that 3D, I meant the objects are 3D but not the view." It rebuilt the room in one-point perspective: a straight-on back wall, with each object drawn as a box with visible top and side faces. Then I checked the new drawing and asked for fixes: the timer digits were off-centre, and some objects overlapped each other or blocked another object's tap area.
+- **Verification:** I played through the whole game on desktop and on my phone, upright and sideways. Every object can be tapped, nothing blocks anything else, and all 39 tests still pass.
+- **Learning:** A word like "3D" can mean different things. The AI's options were reasonable, but I picked one without being sure what it meant. Next time I will describe what I want to see, or point to an example, before the AI builds anything big.
+
+---
+
+## Example 8: Deciding whether to add sound
+
+- **Problem or objective:** I wanted the game to feel more immersive, and I wondered whether sound was expected.
+- **AI tool:** Claude
+- **Prompt (summary):** "Did the instructions require sound effects?" and then "But it would be immersive if it has it, right?"
+- **AI recommendation:** It searched the brief and found no mention of sound or audio. ER-07 only asks for feedback on correct and incorrect actions. It said sound was optional but would strengthen ER-07, and suggested generating the sounds in code with the Web Audio API (no audio files to find or license), plus a mute button. It also warned me not to spend my last day adding big new features.
+- **Evaluation:** I agreed sound was worth it because it is small and supports a real requirement. I also checked the browser rule it mentioned: sound cannot play until the player taps or presses a key.
+- **Modification:** I chose which moments needed sound. The brownout hum is my favourite because it stops when the power comes back. I kept the mute setting separate from the game save.
+- **Verification:** I played the whole game with sound on and off, refreshed while muted, and checked that the hum stops when power is restored or the game is paused. All 39 tests still pass because the game logic did not change.
+- **Learning:** How the Web Audio API makes sound from oscillators and gain nodes, and how to react to store changes with `subscribe` without touching the game rules.

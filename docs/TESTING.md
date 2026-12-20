@@ -49,7 +49,11 @@ Run the unit tests with `npm test`.
 | Opening `/play` with no saved game | Redirected to the title screen | Manual | _Pass / Fail_ |
 | Refreshing on the win screen | Stays on the win screen with the same time left | Manual | _Pass / Fail_ |
 | Dragging the safe dial on a phone | The dial turns; the page does not scroll | Manual (real phone) | _Pass / Fail_ |
-| Small phone screen (375px) | No sideways scrolling; buttons are easy to tap | Manual | _Pass / Fail_ |
+| Small phone screen (375px) | Only the room scrolls sideways; buttons are easy to tap | Manual | _Pass / Fail_ |
+| Phone turned sideways | Top bar and inventory move to a side column; the whole room fits without scrolling | Manual (real phone and DevTools) | _Pass / Fail_ |
+| Sound before the first tap | No error; sound starts after the first tap or key press | Manual | _Pass / Fail_ |
+| Mute, then refresh | Still muted, including the hum | Manual | _Pass / Fail_ |
+| Brownout hum | Stops when the fuse is fitted, when the game is paused and when muted | Manual | _Pass / Fail_ |
 
 ## Bugs found and fixed
 
@@ -67,6 +71,9 @@ Run the unit tests with `npm test`.
 | Holding the note and tapping the drawer said "does nothing here" | The click handler tried to use the item before checking whether the puzzle could be opened | Check `canAttempt` first, then use the item |
 | The symbol lock gave away its answer | The four buttons were in the solution order | Reordered the buttons (and the drawing on the drawer) so they no longer match the answer |
 | A finger covered the UV light on phones | The beam was centred under the touch point | On touch screens the beam shines above the finger |
+| 3D objects overlapped each other or their tap areas | In the new perspective room, the plant covered the door's tap area, the desk covered the bookshelf, a hanging lamp covered the painting, and the open door covered the safe | Moved the plant, narrowed the desk, replaced the lamp with a ceiling panel and showed the escape as light through the doorway; checked every tap area with debug outlines |
+| On phones, the "That is not right." message covered the symbol buttons and blocked taps | Panels sat at the bottom of the screen, right where the message appears, and the message caught taps | Centred every panel, moved messages near the top, and made them let taps pass through (`pointer-events-none`) |
+| The countdown digits sat off-centre | The text was positioned from its left edge and baseline | Centred it with `textAnchor="middle"` and `dominantBaseline="central"` |
 
 ## Most challenging requirement
 
