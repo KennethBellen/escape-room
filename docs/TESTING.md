@@ -6,7 +6,7 @@
 
 | Type | Tool | What it covers |
 | --- | --- | --- |
-| Unit tests | Vitest (`game/logic.test.ts`, 39 tests) | Every game rule: unlocking, answers, items, hints, pausing, winning, losing, save validation |
+| Unit tests | Vitest (`game/logic.test.ts`, 40 tests) | Every game rule: unlocking, answers, items, hints, pausing, winning, losing, save validation |
 | Manual playthrough | Browser and phone | The full game from title screen to win and lose screens |
 | "Cheater" pass | Browser | Trying to break each rule on purpose |
 | Responsive check | Browser DevTools device mode | 375px, 768px and 1280px wide |
@@ -23,7 +23,7 @@ Run the unit tests with `npm test`.
 | Searching / inspecting the room | Items are found once only; locked and solved spots show the right message |
 | Symbol lock | Locked without the note; wrong orders are rejected and counted; spaces and capitals are ignored; no double rewards |
 | Cheating is not possible | No opening the safe early, no keycard before power, no using items you do not have or in the wrong place, no actions after the game ends |
-| Full escape | The fuse is used up, the door unlocks, and using the keycard wins |
+| Full escape | The battery is used up, the door unlocks, and using the keycard wins |
 | Recording the end of the game | Time left is saved once when the game is won or lost |
 | Items and hints | Selecting and deselecting items; hints follow progress, are remembered, never cost twice for one step, and stop at 3 |
 | Save validation | Real saves load; broken or old saves are rejected |
@@ -33,8 +33,9 @@ Run the unit tests with `npm test`.
 | Edge case | Expected behaviour | How it is tested | Result |
 | --- | --- | --- | --- |
 | Opening the safe before the code is revealed | Rejected, even with the right digits | Unit test | Pass |
-| Using the keycard before the fuse is in | "Needs power" message; keycard kept | Unit test | Pass |
-| Searching the bookshelf twice | The note is not added twice | Unit test | Pass |
+| Using the keycard before the battery is in | "Needs power" message; keycard kept | Unit test | Pass |
+| Searching the bookshelf twice | The note is not added twice; "Nothing else to see here." | Unit test | Pass |
+| Tapping a puzzle that is already solved | "Nothing else to see here." instead of repeating the solved message | Unit test | Pass |
 | Solving an already-solved puzzle | No duplicate rewards | Unit test | Pass |
 | Actions after winning or losing | Ignored | Unit test | Pass |
 | Asking for a 4th hint | Refused; the Reveal button is disabled | Unit test + manual | Pass |
@@ -53,7 +54,7 @@ Run the unit tests with `npm test`.
 | Phone turned sideways | Top bar and inventory move to a side column; the whole room fits without scrolling | Manual (real phone and DevTools) | _Pass / Fail_ |
 | Sound before the first tap | No error; sound starts after the first tap or key press | Manual | _Pass / Fail_ |
 | Mute, then refresh | Still muted, including the hum | Manual | _Pass / Fail_ |
-| Brownout hum | Stops when the fuse is fitted, when the game is paused and when muted | Manual | _Pass / Fail_ |
+| Brownout hum | Stops when the battery is fitted, when the game is paused and when muted | Manual | _Pass / Fail_ |
 
 ## Bugs found and fixed
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { NoteIcon } from '@/components/items/tornNote';
 import ItemInspect from '@/components/modals/ItemInspect';
 import { ITEMS } from '@/game/data';
 import { useGameStore } from '@/game/store';
@@ -34,7 +35,7 @@ export default function Inventory() {
                   selected ? 'border-amber-400 bg-amber-400/15 ring-2 ring-amber-400' : 'border-neutral-700'
                 }`}
               >
-                {item.icon}
+                {itemId === 'note' ? <NoteIcon /> : item.icon}
               </button>
               <button
                 type="button"

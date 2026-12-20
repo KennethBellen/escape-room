@@ -32,7 +32,7 @@ function playThroughTo(step: 'note' | 'uv' | 'code' | 'safe' | 'power'): GameSta
   if (step === 'code') return state;
   state = submitAnswer(state, 'safeDial', '3142').state;
   if (step === 'safe') return state;
-  return applyItem(state, 'fuse', 'fuseBoxPanel').state;
+  return applyItem(state, 'battery', 'powerPanel').state;
 }
 
 describe('starting and timing', () => {
@@ -112,9 +112,15 @@ describe('inspecting the room', () => {
     expect(result.message).toBe('A combination safe. You need a code first.');
   });
 
-  it('shows the solved message for a solved puzzle', () => {
+  it('says there is nothing left to see once a puzzle is solved', () => {
     const result = inspectHotspot(playThroughTo('uv'), 'drawer');
-    expect(result.message).toContain('drawer slides open');
+    expect(result.message).toBe('Nothing else to see here.');
+  });
+
+  it('says there is nothing left to see in a spot already searched', () => {
+    const result = inspectHotspot(playThroughTo('note'), 'bookshelf');
+    expect(result.message).toBe('Nothing else to see here.');
+    expect(result.state.inventory).toEqual(['note']);
   });
 
   it('only allows answer puzzles that are unlocked and unsolved', () => {
@@ -187,10 +193,10 @@ describe('cheating is not possible', () => {
 });
 
 describe('full escape', () => {
-  it('uses up the fuse and unlocks the door', () => {
+  it('uses up the battery and unlocks the door', () => {
     const state = playThroughTo('power');
-    expect(state.inventory).not.toContain('fuse');
-    expect(state.usedItems).toContain('fuse');
+    expect(state.inventory).not.toContain('battery');
+    expect(state.usedItems).toContain('battery');
     expect(isUnlocked(state, 'exitDoor')).toBe(true);
   });
 

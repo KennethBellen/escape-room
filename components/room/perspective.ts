@@ -44,6 +44,15 @@ export function onFloor(x1: number, x2: number, z1: number, z2: number, y: numbe
   ];
 }
 
+export function onLeftWall(y1: number, y2: number, z1: number, z2: number): Vec3[] {
+  return [
+    [BACK_WALL.left, y1, z1],
+    [BACK_WALL.left, y1, z2],
+    [BACK_WALL.left, y2, z2],
+    [BACK_WALL.left, y2, z1],
+  ];
+}
+
 export function onRightWall(y1: number, y2: number, z1: number, z2: number): Vec3[] {
   return [
     [BACK_WALL.right, y1, z1],

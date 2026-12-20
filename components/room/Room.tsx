@@ -98,7 +98,7 @@ export default function Room({ onOpenPuzzle }: RoomProps) {
             noteFound={game.searched.includes('bookshelf')}
             drawerOpen={game.solved.includes('symbolLock')}
             safeOpen={game.solved.includes('safeDial')}
-            powered={game.solved.includes('fuseBox')}
+            powered={game.solved.includes('backupPower')}
             escaped={game.solved.includes('exitDoor')}
             beam={flashlightOn ? beamPosition : null}
             highlighted={flashlightOn ? null : highlighted}

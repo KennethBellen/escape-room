@@ -13,7 +13,7 @@ The app is split into three layers so that each can change without breaking the 
 | State | `game/store.ts` | One Zustand store that calls the logic and saves progress |
 | UI | `app/`, `components/`, `hooks/` | Show the state and call store actions. No game rules |
 
-Because the rules are pure functions, they are covered by 39 unit tests that run in under a second, and adding a puzzle is mostly a new entry in `data.ts`.
+Because the rules are pure functions, they are covered by 40 unit tests that run in under a second, and adding a puzzle is mostly a new entry in `data.ts`.
 
 ## Project structure
 
@@ -50,7 +50,7 @@ docs/
 
 - IDs are string literal unions (`'note' | 'uvLight' | ...`), so a misspelled ID is a compile error.
 - Each puzzle lists what it `requires`, what it `rewards` and what it `consumes`. `Requirement` is a discriminated union: `{ type: 'item' }` or `{ type: 'puzzle' }`.
-- Puzzles with a `solution` are typed or entered answers (symbol lock, safe). Puzzles without one are solved by using an item (UV flashlight, fuse, keycard).
+- Puzzles with a `solution` are typed or entered answers (symbol lock, safe). Puzzles without one are solved by using an item (UV flashlight, backup battery, keycard).
 - `GameState` holds only what changes: status, timing fields, inventory, solved puzzles, searched spots, hints and attempts.
 
 ## Key logic functions
@@ -83,7 +83,7 @@ The timer stores `endsAt`, the moment time runs out, instead of counting down a 
 
 - **Pause:** leaving the game, switching tabs or closing the page stores `pausedRemaining` and clears `endsAt`; Continue sets a new `endsAt`.
 - **End:** `recordEnd` stores `timeLeftAtEnd` once, for the win screen.
-- `useGameClock` turns this into the display text and the under-2-minutes warning. Both the door display and the hidden header timer use it, so the calculation exists once.
+- `useGameClock` turns this into the display text and the under-2-minutes warning. Both the wall display above the exit door and the hidden header timer use it, so the calculation exists once.
 
 ## Component communication
 
@@ -96,9 +96,10 @@ The timer stores `endsAt`, the moment time runs out, instead of counting down a 
 - `RoomArt` is one SVG on a 1600 × 1000 grid. It is decoration only (`aria-hidden`, `pointer-events-none`).
 - Invisible `<button>`s sit on top, placed from `layout.ts` in percentages so they line up at any size.
 - **3D objects:** `perspective.ts` has a `project(x, y, z)` function. `z` is how far an object sticks out from the back wall; the further out, the bigger it is drawn and the further it moves away from the vanishing point in the middle of the room. A `Solid` component uses it to draw a box's front, top and side faces, and only the faces the player can see.
-- A `Plane` component draws detail on a surface facing the player at depth `z`. Because a flat surface at one depth only gets scaled toward the vanishing point, it wraps plain SVG in a single `matrix(...)` transform, so the painting, the safe door and the books are drawn in normal coordinates. `RightWallSign` does the same for the EXIT sign on the right wall.
+- A `Plane` component draws detail on a surface facing the player at depth `z`. Because a flat surface at one depth only gets scaled toward the vanishing point, it wraps plain SVG in a single `matrix(...)` transform, so the safe door, the drawer and the books are drawn in normal coordinates. The painting hangs on the left wall: `leftWallMatrix` maps the flat landscape onto the wall, and a clip path in the true wall shape keeps its edges exact. `RightWallSign` does the same for the EXIT sign on the right wall, and the countdown above it uses a small matrix calculated at its centre (`sideWallMatrix`) so the digits slant with the wall; the hidden UV digits on the painting use the same function.
 - `RoomArt` is split into small components (`Bookshelf`, `Painting`, `Safe`, `PowerPanel`, `ExitDoor`, `Plant`, `Desk`), so each object can be changed on its own.
 - The clickable areas in `layout.ts` are calculated from the same `project` function (`screenBounds`), so a button always covers the object it belongs to.
+- The torn note's outline is defined once in `components/items/tornNote.tsx` (`TORN_NOTE_SHAPE`, in a 100 × 138 box). The bookshelf scales it into place with a transform, the inventory shows it as `NoteIcon`, and the close-up `NoteArt` draws the symbols on it, so all three always match.
 - `SceneBackdrop` reuses `RoomArt`, blurred, behind the title and intro screens.
 - SVG layers are drawn in order: room, darkness, countdown, red alarm, object glow, UV beam.
 - The UV flashlight uses an SVG **mask** to cut a hole in the darkness and a **clipPath** so hidden ink only shows inside the beam.
@@ -107,7 +108,7 @@ The timer stores `endsAt`, the moment time runs out, instead of counting down a 
 
 - `sound/sounds.ts` creates every sound in code with the **Web Audio API**: an oscillator makes a tone (its pitch and wave shape decide the sound), and a gain node fades it in and out so it does not click. The safe's clunk is random noise through a low-pass filter. There are no audio files.
 - Browsers block sound until the player taps or presses a key, so `unlockAudio` starts the audio on the first interaction.
-- `useGameSounds` subscribes to the game store and compares the new state with the previous one. For example, when `fuseBox` appears in `solved`, it plays the power-up sound. The game logic did not change, and no tests had to change.
+- `useGameSounds` subscribes to the game store and compares the new state with the previous one. For example, when `backupPower` appears in `solved`, it plays the power-up sound. The game logic did not change, and no tests had to change.
 - The hook lives in `<GameSounds />`, a component that renders nothing, so the clock tick (which updates every second) only re-renders that component and not the whole screen.
 - The mute setting is a second, small Zustand store with its own localStorage key, so it is not part of the game save.
 

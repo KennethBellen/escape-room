@@ -63,6 +63,8 @@ export function timeLeft(state: GameState, now: number): number {
   return Math.max(0, state.endsAt - now);
 }
 
+const NOTHING_HERE = 'Nothing else to see here.';
+
 function result(state: GameState, message: string, tone: FeedbackTone): ActionResult {
   return { state, message, tone };
 }
@@ -115,7 +117,7 @@ export function searchHotspot(state: GameState, hotspotId: HotspotId): ActionRes
 
   const hotspot = HOTSPOTS[hotspotId];
   if (!hotspot.reveals?.length) return result(state, hotspot.description, 'info');
-  if (state.searched.includes(hotspotId)) return result(state, 'You already searched here.', 'info');
+  if (state.searched.includes(hotspotId)) return result(state, NOTHING_HERE, 'info');
 
   const found = hotspot.reveals.filter((item) => !state.inventory.includes(item));
   const names = found.map((item) => ITEMS[item].name).join(', ');
@@ -138,7 +140,7 @@ export function inspectHotspot(state: GameState, hotspotId: HotspotId): ActionRe
   if (!hotspot.puzzle) return result(state, hotspot.description, 'info');
 
   const puzzle = PUZZLES[hotspot.puzzle];
-  if (state.solved.includes(puzzle.id)) return result(state, puzzle.solvedMessage, 'info');
+  if (state.solved.includes(puzzle.id)) return result(state, NOTHING_HERE, 'info');
   if (!isUnlocked(state, puzzle.id)) return result(state, puzzle.lockedMessage, 'info');
   return result(state, hotspot.description, 'info');
 }

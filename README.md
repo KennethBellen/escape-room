@@ -14,7 +14,7 @@ You are working late in a research lab when a brownout hits and the doors seal. 
 | React + TypeScript | Required; types keep game rules safe from typos |
 | Tailwind CSS | Fast, consistent styling with mobile-first breakpoints, plus custom animations |
 | Zustand | Small global store with built-in localStorage persistence (see docs/ARCHITECTURE.md) |
-| Vitest | 39 unit tests for the game rules |
+| Vitest | 40 unit tests for the game rules |
 | Web Audio API | Sound effects generated in code, no audio files |
 | localStorage | Saves and restores progress (no backend needed) |
 

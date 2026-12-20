@@ -1,8 +1,8 @@
-export type ItemId = 'note' | 'uvLight' | 'fuse' | 'keycard';
+export type ItemId = 'note' | 'uvLight' | 'battery' | 'keycard';
 
-export type PuzzleId = 'symbolLock' | 'uvReveal' | 'safeDial' | 'fuseBox' | 'exitDoor';
+export type PuzzleId = 'symbolLock' | 'uvReveal' | 'safeDial' | 'backupPower' | 'exitDoor';
 
-export type HotspotId = 'bookshelf' | 'drawer' | 'painting' | 'safe' | 'fuseBoxPanel' | 'door';
+export type HotspotId = 'bookshelf' | 'drawer' | 'painting' | 'safe' | 'powerPanel' | 'door';
 
 export type GameStatus = 'idle' | 'playing' | 'paused' | 'won' | 'lost';
 

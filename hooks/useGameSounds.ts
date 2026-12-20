@@ -6,7 +6,7 @@ import { useGameClock } from './useGameClock';
 
 export function useGameSounds() {
   const status = useGameStore((store) => store.game.status);
-  const powered = useGameStore((store) => store.game.solved.includes('fuseBox'));
+  const powered = useGameStore((store) => store.game.solved.includes('backupPower'));
   const muted = useSoundStore((store) => store.muted);
   const { urgent, seconds } = useGameClock();
   const lastTick = useRef(seconds);
@@ -20,7 +20,7 @@ export function useGameSounds() {
         if (state.game.status === 'lost') return sounds.lose();
       }
       if (solvedNow.includes('safeDial')) return sounds.unlock();
-      if (solvedNow.includes('fuseBox')) return sounds.powerUp();
+      if (solvedNow.includes('backupPower')) return sounds.powerUp();
       if (state.game.hintsUsed > previous.game.hintsUsed) return sounds.hint();
 
       if (state.feedback && state.feedback !== previous.feedback) {

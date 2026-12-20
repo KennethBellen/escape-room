@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
 import type { HotspotId } from '@/game/types';
-import { NOTE_CORNERS, SCENE_HEIGHT, SCENE_WIDTH, type Point } from './layout';
+import { ShelfNote, TORN_NOTE_SHAPE } from '@/components/items/tornNote';
+import { NOTE_TILT, PAINTING, SCENE_HEIGHT, SCENE_WIDTH, type Point } from './layout';
 import {
   BACK_WALL,
   front,
   onFloor,
+  onLeftWall,
   onRightWall,
   points,
   project,
@@ -300,9 +302,6 @@ function Defs({ beam }: { beam: Point | null }) {
           <circle cx={beam.x} cy={beam.y} r={BEAM_RADIUS} />
         </clipPath>
       )}
-      <clipPath id="canvas-clip">
-        <rect x="676" y="206" width="208" height="148" />
-      </clipPath>
       <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
         <feGaussianBlur stdDeviation="7" result="blur" />
         <feMerge>
@@ -426,12 +425,12 @@ function Rug() {
 function Vent() {
   return (
     <g>
-      <polygon points={points([L, 166, 0.48], [L, 166, 0.97], [L, 254, 0.97], [L, 254, 0.48])} fill="#3a4662" stroke={INK} strokeWidth="3" />
-      <polygon points={points([L, 174, 0.52], [L, 174, 0.93], [L, 246, 0.93], [L, 246, 0.52])} fill="#141a29" />
-      {[0, 1, 2, 3].map((i) => (
+      <polygon points={points([L, 136, 0.52], [L, 136, 0.96], [L, 206, 0.96], [L, 206, 0.52])} fill="#3a4662" stroke={INK} strokeWidth="3" />
+      <polygon points={points([L, 143, 0.56], [L, 143, 0.92], [L, 199, 0.92], [L, 199, 0.56])} fill="#141a29" />
+      {[0, 1, 2].map((i) => (
         <g key={i}>
-          <polyline points={points([L, 182 + i * 17, 0.53], [L, 182 + i * 17, 0.92])} stroke="#4f5d7d" strokeWidth="6" />
-          <polyline points={points([L, 185 + i * 17, 0.53], [L, 185 + i * 17, 0.92])} stroke="#0b0f1a" strokeWidth="2" />
+          <polyline points={points([L, 151 + i * 17, 0.57], [L, 151 + i * 17, 0.91])} stroke="#4f5d7d" strokeWidth="6" />
+          <polyline points={points([L, 154 + i * 17, 0.57], [L, 154 + i * 17, 0.91])} stroke="#0b0f1a" strokeWidth="2" />
         </g>
       ))}
     </g>
@@ -484,6 +483,9 @@ function Beacon({ powered }: { powered: boolean }) {
     </g>
   );
 }
+
+/** Places the 100 × 138 note shape over its spot on the bookshelf. */
+const NOTE_PLACEMENT = 'translate(546 412) scale(0.32)';
 
 const SHELF_ROWS = [
   {
@@ -587,27 +589,54 @@ function Bookshelf({ noteFound }: { noteFound: boolean }) {
       </Plane>
       {!noteFound && (
         <g>
-          <polygon points={points(...NOTE_CORNERS)} fill="#f3e9cf" stroke={INK} strokeWidth="2.5" />
-          {[0, 1, 2].map((i) => {
-            const a = project(553, 424 + i * 9, 0.37);
-            const b = project(570, 421 + i * 9, 0.37);
-            return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#a08c66" strokeWidth="3" />;
-          })}
+          <Plane z={0.37}>
+            <g transform={`${NOTE_TILT} ${NOTE_PLACEMENT}`}>
+              <ShelfNote ink={INK} />
+            </g>
+          </Plane>
         </g>
       )}
     </g>
   );
 }
 
+/** Maps a flat drawing (box x, y, width, height) onto the left wall between two depths. */
+function leftWallMatrix(box: { x: number; y: number; width: number; height: number }, y1: number, y2: number, zLeft: number, zRight: number) {
+  const origin = project(L, y1, zLeft);
+  const across = project(L, y1, zRight);
+  const down = project(L, y2, zLeft);
+  const a = (across.x - origin.x) / box.width;
+  const b = (across.y - origin.y) / box.width;
+  const c = (down.x - origin.x) / box.height;
+  const d = (down.y - origin.y) / box.height;
+  return [a, b, c, d, origin.x - a * box.x - c * box.y, origin.y - b * box.x - d * box.y].join(' ');
+}
+
+const CANVAS_BOX = { x: 676, y: 206, width: 208, height: 148 };
+const FRAME_DEPTH = 8;
+
 function Painting() {
+  const { top, bottom, far, near } = PAINTING;
+  const out = L + FRAME_DEPTH;
+  const canvas = { top: top + 15, bottom: bottom - 15, left: near - 0.055, right: far + 0.045 };
+  const canvasCorners = onLeftWall(canvas.top, canvas.bottom, canvas.right, canvas.left).map(
+    ([, y, z]): Vec3 => [out, y, z],
+  );
+  const onFrame = (y1: number, y2: number, z1: number, z2: number): Vec3[] =>
+    onLeftWall(y1, y2, z1, z2).map(([, y, z]): Vec3 => [out, y, z]);
   return (
-    <g>
-      <WallShadow x1={660} y1={190} x2={900} y2={370} />
-      <Solid x1={660} y1={190} x2={900} y2={370} z1={0} z2={0.05} material={FRAME} />
-      <Plane z={0.05}>
-        <rect x="668" y="198" width="224" height="164" fill="none" stroke="#5e4320" strokeWidth="3" />
-        <rect x="671" y="201" width="218" height="158" fill="none" stroke="#f3d08a" strokeWidth="1.5" opacity="0.7" />
-        <g clipPath="url(#canvas-clip)">
+    <g stroke={INK} strokeLinejoin="round">
+      <polygon points={points(...onLeftWall(top + 14, bottom + 20, far - 0.02, near - 0.03))} fill="#000" opacity="0.4" stroke="none" filter="url(#soft)" />
+      <polygon points={points([L, bottom, far], [L, bottom, near], [out, bottom, near], [out, bottom, far])} fill="#5e4320" strokeWidth="2" />
+      <polygon points={points([L, top, near], [L, bottom, near], [out, bottom, near], [out, top, near])} fill="#7c5a2a" strokeWidth="2" />
+      <polygon points={points(...onFrame(top, bottom, far, near))} fill="url(#gold)" strokeWidth="2.5" />
+      <polygon points={points(...onFrame(top + 7, bottom - 7, far + 0.02, near - 0.025))} fill="none" stroke="#5e4320" strokeWidth="2.5" />
+      <polygon points={points(...onFrame(top + 10, bottom - 10, far + 0.03, near - 0.04))} fill="none" stroke="#f3d08a" strokeWidth="1.5" opacity="0.7" />
+      <clipPath id="canvas-clip">
+        <polygon points={points(...canvasCorners)} />
+      </clipPath>
+      <g clipPath="url(#canvas-clip)" stroke="none">
+        <g transform={`matrix(${leftWallMatrix(CANVAS_BOX, canvas.top, canvas.bottom, canvas.left, canvas.right)})`}>
           <rect x="676" y="206" width="208" height="148" fill="url(#sky)" />
           {[
             [700, 222],
@@ -633,8 +662,8 @@ function Painting() {
             <path key={x} d={`M${x} ${330 - (i % 2 ? 22 : 30)} L${x + 9} 330 L${x - 9} 330 Z`} fill="#0d1526" />
           ))}
         </g>
-        <rect x="676" y="206" width="208" height="148" fill="none" stroke={INK} strokeWidth="2" />
-      </Plane>
+      </g>
+      <polygon points={points(...canvasCorners)} fill="none" strokeWidth="2" />
     </g>
   );
 }
@@ -764,15 +793,24 @@ function PowerPanel({ powered }: { powered: boolean }) {
         ].map(([x, y]) => (
           <Screw key={`${x}-${y}`} x={x} y={y} />
         ))}
-        <rect x="1190" y="365" width="40" height="60" rx="3" fill="#0f1523" stroke={INK} strokeWidth="2.5" />
-        <rect x="1197" y="372" width="26" height="46" rx="2" fill="#05070d" />
-        {powered && (
+        <rect x="1201" y="338" width="18" height="12" rx="2" fill="#1f2937" />
+        <polygon points="1212,339 1205,345 1210,345 1207,350 1215,343 1210,343" fill="#facc15" />
+        <rect x="1190" y="363" width="40" height="64" rx="3" fill="#0f1523" stroke={INK} strokeWidth="2.5" />
+        <rect x="1196" y="369" width="28" height="52" rx="2" fill="#05070d" />
+        <rect x="1205" y="369" width="10" height="4" fill="#b45309" />
+        <rect x="1205" y="417" width="10" height="4" fill="#64748b" />
+        {powered ? (
           <g>
-            <rect x="1203" y="373" width="14" height="44" rx="3" fill="#dbeafe" opacity="0.85" stroke={INK} strokeWidth="1.5" />
-            <rect x="1201" y="373" width="18" height="8" rx="1" fill="#cbd5e1" stroke={INK} strokeWidth="1.5" />
-            <rect x="1201" y="409" width="18" height="8" rx="1" fill="#cbd5e1" stroke={INK} strokeWidth="1.5" />
-            <line x1="1210" y1="383" x2="1210" y2="407" stroke="#f59e0b" strokeWidth="2" />
+            <rect x="1205" y="372" width="10" height="6" rx="1" fill="#cbd5e1" stroke={INK} strokeWidth="1.2" />
+            <rect x="1198" y="377" width="24" height="42" rx="3" fill="#1f2937" stroke={INK} strokeWidth="1.5" />
+            <rect x="1198" y="377" width="24" height="8" rx="3" fill="#16a34a" />
+            <rect x="1200" y="379" width="4" height="38" fill="#fff" opacity="0.12" />
+            {[390, 399, 408].map((y) => (
+              <rect key={y} x="1203" y={y} width="14" height="6" rx="1" fill="#4ade80" filter="url(#glow)" />
+            ))}
           </g>
+        ) : (
+          <rect x="1199" y="377" width="22" height="41" rx="3" fill="none" stroke="#334155" strokeWidth="1.5" strokeDasharray="4 3" />
         )}
         {[1186, 1194, 1202].map((x) => (
           <rect key={x} x={x} y="436" width="5" height="14" rx="1" fill="#1f2735" />
@@ -906,32 +944,41 @@ function Desk({ drawerOpen }: { drawerOpen: boolean }) {
       {drawerOpen ? (
         <g>
           <polygon points={points(...front(855, 558, 1005, 628, 1.13))} fill="#140b06" stroke={INK} strokeWidth="2.5" />
-          <Solid x1={855} y1={570} x2={1005} y2={628} z1={1.13} z2={1.42} material={WOOD} />
-          <polygon points={points(...onFloor(866, 994, 1.15, 1.38, 571))} fill="#2a180d" />
+          <Solid x1={861} y1={566} x2={999} y2={626} z1={1.13} z2={1.42} material={WOOD} />
+          <polygon points={points(...onFloor(869, 991, 1.16, 1.4, 567))} fill="#1c1009" stroke={INK} strokeWidth="1.5" />
           <Plane z={1.42}>
-            <rect x="915" y="590" width="30" height="8" rx="4" fill="#d4a94f" stroke={INK} strokeWidth="1.5" />
+            <DrawerFront unlocked />
           </Plane>
         </g>
       ) : (
         <Plane z={1.13}>
-          <rect x="855" y="558" width="150" height="70" rx="3" fill="#8a5a3f" stroke={INK} strokeWidth="2.5" />
-          <rect x="855" y="558" width="150" height="70" fill="url(#grain)" />
-          <polyline points="857,626 857,560 1003,560" fill="none" stroke="#fff" strokeOpacity="0.2" strokeWidth="2" />
-          <rect x="878" y="566" width="104" height="28" rx="2" fill="#1c120a" stroke={INK} strokeWidth="2" />
-          {['■', '◆', '●', '▲'].map((symbol, i) => (
-            <g key={symbol}>
-              <rect x={883 + i * 24} y="570" width="22" height="20" rx="3" fill="#2f2014" stroke="#5c4128" strokeWidth="1" />
-              <text x={894 + i * 24} y="584" textAnchor="middle" fontSize="15" fill="#f6e05e">
-                {symbol}
-              </text>
-            </g>
-          ))}
-          <rect x="915" y="604" width="30" height="9" rx="4.5" fill="#d4a94f" stroke={INK} strokeWidth="1.5" />
-          <rect x="918" y="605" width="24" height="2" rx="1" fill="#fff" opacity="0.4" />
+          <DrawerFront unlocked={false} />
         </Plane>
       )}
       <Solid x1={650} y1={530} x2={1040} y2={546} z1={0.7} z2={1.15} material={WOOD} />
       <DeskItems />
+    </g>
+  );
+}
+
+/** The drawer's front panel with the symbol keypad; the symbols turn green once the lock is solved. */
+function DrawerFront({ unlocked }: { unlocked: boolean }) {
+  return (
+    <g>
+      <rect x="855" y="558" width="150" height="70" rx="3" fill="#8a5a3f" stroke={INK} strokeWidth="2.5" />
+      <rect x="855" y="558" width="150" height="70" fill="url(#grain)" />
+      <polyline points="857,626 857,560 1003,560" fill="none" stroke="#fff" strokeOpacity="0.2" strokeWidth="2" />
+      <rect x="878" y="566" width="104" height="28" rx="2" fill="#1c120a" stroke={INK} strokeWidth="2" />
+      {['■', '◆', '●', '▲'].map((symbol, i) => (
+        <g key={symbol}>
+          <rect x={883 + i * 24} y="570" width="22" height="20" rx="3" fill="#2f2014" stroke={unlocked ? '#15803d' : '#5c4128'} strokeWidth="1" />
+          <text x={894 + i * 24} y="584" textAnchor="middle" fontSize="15" fill={unlocked ? '#4ade80' : '#f6e05e'}>
+            {symbol}
+          </text>
+        </g>
+      ))}
+      <rect x="915" y="604" width="30" height="9" rx="4.5" fill="#d4a94f" stroke={INK} strokeWidth="1.5" />
+      <rect x="918" y="605" width="24" height="2" rx="1" fill="#fff" opacity="0.4" />
     </g>
   );
 }
@@ -969,49 +1016,92 @@ function DeskItems() {
   );
 }
 
+/** A flat panel standing slightly off the right wall, at x = R - depth. */
+function wallPanel(depth: number, y1: number, y2: number, z1: number, z2: number): Vec3[] {
+  const x = R - depth;
+  return [
+    [x, y1, z1],
+    [x, y1, z2],
+    [x, y2, z2],
+    [x, y2, z1],
+  ];
+}
+
+/**
+ * Places text on a side wall, centred at (x, y, z), slanting with the wall.
+ * `along` is +1 on the right wall (text runs toward the viewer) and -1 on the left wall (text runs away).
+ */
+function sideWallMatrix(x: number, y: number, z: number, along: 1 | -1) {
+  const step = 0.01;
+  const center = project(x, y, z);
+  const towardViewer = project(x, y, z + along * step);
+  const down = project(x, y + 1, z);
+  const unitsPerStep = 4;
+  return [
+    (towardViewer.x - center.x) / unitsPerStep,
+    (towardViewer.y - center.y) / unitsPerStep,
+    down.x - center.x,
+    down.y - center.y,
+    center.x,
+    center.y,
+  ].join(' ');
+}
+
+const CLOCK = { top: 196, bottom: 276, back: 0.38, front: 0.92, depth: 12 };
+
 function Countdown({ clock, urgent }: { clock: string; urgent: boolean }) {
   const digitColor = urgent ? '#f87171' : '#fbbf24';
-  const center = project(1195, 186, 0.12);
+  const { top, bottom, back, front: near, depth } = CLOCK;
+  const middleY = (top + bottom) / 2;
+  const middleZ = (back + near) / 2;
+  const matrix = sideWallMatrix(R - depth, middleY + 2, middleZ, 1);
+  const digits = {
+    textAnchor: 'middle' as const,
+    dominantBaseline: 'central' as const,
+    fontSize: 56,
+    fontWeight: 700,
+    fontFamily: 'ui-monospace, monospace',
+    fill: digitColor,
+  };
   return (
-    <g>
-      <Solid x1={1120} y1={150} x2={1270} y2={222} z1={0} z2={0.12} material={DARK} />
-      <Plane z={0.12}>
-        <rect x="1128" y="158" width="134" height="56" rx="3" fill="#120d02" stroke="#2a3245" strokeWidth="2" />
-        <Screw x={1124} y={154} />
-        <Screw x={1266} y={154} />
-        <Screw x={1124} y={218} />
-        <Screw x={1266} y={218} />
-      </Plane>
-      <text x={center.x} y={center.y} textAnchor="middle" dominantBaseline="central" fontSize="50" fontWeight="700" fontFamily="ui-monospace, monospace" fill={digitColor} opacity="0.1">
-        88:88
-      </text>
-      <text
-        x={center.x}
-        y={center.y}
-        textAnchor="middle"
-        dominantBaseline="central"
-        fontSize="50"
-        fontWeight="700"
-        fontFamily="ui-monospace, monospace"
-        fill={digitColor}
-        filter="url(#glow)"
-        className={urgent ? 'motion-safe:animate-pulse' : undefined}
-      >
-        {clock}
-      </text>
+    <g stroke={INK} strokeLinejoin="round">
+      <polygon points={points([R, bottom, back], [R, bottom, near], [R - depth, bottom, near], [R - depth, bottom, back])} fill="#0d111b" strokeWidth="2" />
+      <polygon points={points([R, top, near], [R, bottom, near], [R - depth, bottom, near], [R - depth, top, near])} fill="#2a3245" strokeWidth="2" />
+      <polygon points={points(...wallPanel(depth, top, bottom, back, near))} fill="#151a26" strokeWidth="3" />
+      <polygon points={points(...wallPanel(depth, top + 8, bottom - 8, back + 0.03, near - 0.03))} fill="#120d02" stroke="#2a3245" strokeWidth="2" />
+      {[
+        [top + 4, back + 0.012],
+        [top + 4, near - 0.012],
+        [bottom - 4, back + 0.012],
+        [bottom - 4, near - 0.012],
+      ].map(([y, z]) => {
+        const p = project(R - depth, y, z);
+        return <circle key={`${y}-${z}`} cx={p.x} cy={p.y} r="3" fill="#d5dbe5" strokeWidth="1" />;
+      })}
+      <g transform={`matrix(${matrix})`} stroke="none">
+        <text x="0" y="0" {...digits} opacity="0.1">
+          88:88
+        </text>
+        <text x="0" y="0" {...digits} filter="url(#glow)" className={urgent ? 'motion-safe:animate-pulse' : undefined}>
+          {clock}
+        </text>
+      </g>
     </g>
   );
 }
 
 function UvBeam({ beam }: { beam: Point }) {
-  const digits = project(780, 300, 0.06);
+  const { top, bottom, far, near } = PAINTING;
+  const digits = sideWallMatrix(L + FRAME_DEPTH, (top + bottom) / 2 + 4, (far + near) / 2, -1);
   return (
     <g>
       <circle cx={beam.x} cy={beam.y} r={BEAM_RADIUS} fill="#a855f7" opacity="0.2" />
       <g clipPath="url(#beam-clip)" filter="url(#glow)">
-        <text x={digits.x} y={digits.y} textAnchor="middle" fontSize="50" fontWeight="700" fontFamily="ui-monospace, monospace" fill="#e9d5ff">
-          3 1 4 2
-        </text>
+        <g transform={`matrix(${digits})`}>
+          <text x="0" y="0" textAnchor="middle" dominantBaseline="central" fontSize="44" fontWeight="700" fontFamily="ui-monospace, monospace" fill="#e9d5ff">
+            3 1 4 2
+          </text>
+        </g>
       </g>
       <circle cx={beam.x} cy={beam.y} r={BEAM_RADIUS} fill="none" stroke="#c084fc" strokeOpacity="0.6" strokeWidth="3" />
     </g>
@@ -1030,11 +1120,15 @@ export default function RoomArt({
   urgent,
 }: RoomArtProps) {
   const outlines: Record<HotspotId, ReactNode> = {
-    bookshelf: noteFound ? null : <polygon points={points(...NOTE_CORNERS)} />,
-    painting: <polygon points={points(...front(660, 190, 900, 370, 0.05))} />,
+    bookshelf: noteFound ? null : (
+      <Plane z={0.37}>
+        <path d={TORN_NOTE_SHAPE} transform={`${NOTE_TILT} ${NOTE_PLACEMENT}`} vectorEffect="non-scaling-stroke" />
+      </Plane>
+    ),
+    painting: <polygon points={points(...onLeftWall(PAINTING.top, PAINTING.bottom, PAINTING.far, PAINTING.near))} />,
     drawer: <polygon points={points(...front(855, 558, 1005, 628, drawerOpen ? 1.42 : 1.13))} />,
     safe: <polygon points={points(...front(960, 230, 1120, 390, 0.28))} />,
-    fuseBoxPanel: <polygon points={points(...front(1170, 330, 1250, 470, 0.15))} />,
+    powerPanel: <polygon points={points(...front(1170, 330, 1250, 470, 0.15))} />,
     door: <polygon points={points(...onRightWall(330, FLOOR, 0.35, 0.95))} />,
   };
 

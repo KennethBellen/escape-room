@@ -1,5 +1,5 @@
 import type { HotspotId } from '@/game/types';
-import { BACK_WALL, front, onRightWall, screenBounds, type Vec3 } from './perspective';
+import { BACK_WALL, front, onLeftWall, onRightWall, screenBounds, type Vec3 } from './perspective';
 
 export interface Area {
   x: number;
@@ -22,14 +22,18 @@ function rotateOnWall(corners: Vec3[], degrees: number): Vec3[] {
   ]);
 }
 
+export const PAINTING = { top: 262, bottom: 412, far: 0.44, near: 1.02 };
+
+export const NOTE_TILT = 'rotate(-12 562 434)';
+
 export const NOTE_CORNERS = rotateOnWall(front(546, 412, 578, 456, 0.37), -12);
 
 export const HOTSPOT_AREAS: Record<HotspotId, Area> = {
   bookshelf: screenBounds(NOTE_CORNERS, 14),
-  painting: screenBounds(front(660, 190, 900, 370, 0.05)),
+  painting: screenBounds(onLeftWall(PAINTING.top, PAINTING.bottom, PAINTING.far, PAINTING.near)),
   drawer: screenBounds(front(855, 558, 1005, 628, 1.13), 8),
   safe: screenBounds(front(960, 230, 1120, 390, 0.28)),
-  fuseBoxPanel: screenBounds(front(1170, 330, 1250, 470, 0.15), 6),
+  powerPanel: screenBounds(front(1170, 330, 1250, 470, 0.15), 6),
   door: screenBounds(onRightWall(330, BACK_WALL.bottom, 0.35, 0.95)),
 };
 

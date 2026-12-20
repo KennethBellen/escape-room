@@ -2,13 +2,13 @@ import type { Hotspot, HotspotId, Item, ItemId, Puzzle, PuzzleId } from './types
 
 export const GAME_DURATION_MS = 15 * 60 * 1000;
 export const MAX_HINTS = 3;
-export const SAVE_KEY = 'escape-room-save-v4';
+export const SAVE_KEY = 'escape-room-save-v5';
 
 export const ITEMS: Record<ItemId, Item> = {
   note: {
     id: 'note',
     name: 'Torn note',
-    description: 'A scrap of paper with four symbols: ● ▲ ◆ ■',
+    description: 'A torn scrap of paper. Someone scribbled four symbols on it, in order.',
     icon: '📜',
   },
   uvLight: {
@@ -17,11 +17,11 @@ export const ITEMS: Record<ItemId, Item> = {
     description: 'A small flashlight that glows purple. Shows hidden ink.',
     icon: '🔦',
   },
-  fuse: {
-    id: 'fuse',
-    name: 'Fuse',
-    description: 'A heavy glass fuse. It looks like it fits a power panel.',
-    icon: '🔌',
+  battery: {
+    id: 'battery',
+    name: 'Backup battery',
+    description: 'A heavy, fully charged battery pack. It looks like it fits the emergency power unit.',
+    icon: '🔋',
   },
   keycard: {
     id: 'keycard',
@@ -31,7 +31,7 @@ export const ITEMS: Record<ItemId, Item> = {
   },
 };
 
-export const PUZZLE_ORDER: PuzzleId[] = ['symbolLock', 'uvReveal', 'safeDial', 'fuseBox', 'exitDoor'];
+export const PUZZLE_ORDER: PuzzleId[] = ['symbolLock', 'uvReveal', 'safeDial', 'backupPower', 'exitDoor'];
 
 export const PUZZLES: Record<PuzzleId, Puzzle> = {
   symbolLock: {
@@ -60,29 +60,29 @@ export const PUZZLES: Record<PuzzleId, Puzzle> = {
     name: 'Wall safe',
     hotspot: 'safe',
     requires: [{ type: 'puzzle', id: 'uvReveal' }],
-    rewards: ['fuse', 'keycard'],
+    rewards: ['battery', 'keycard'],
     solution: '3142',
     hint: 'The safe needs a 4-digit code. It is hidden somewhere you can only see with UV light.',
     lockedMessage: 'A combination safe. You need a code first.',
-    solvedMessage: 'The dial clicks into place. Inside: a fuse and a keycard.',
+    solvedMessage: 'The dial clicks into place. Inside: a backup battery and a keycard.',
   },
-  fuseBox: {
-    id: 'fuseBox',
-    name: 'Power panel',
-    hotspot: 'fuseBoxPanel',
-    requires: [{ type: 'item', id: 'fuse' }],
+  backupPower: {
+    id: 'backupPower',
+    name: 'Emergency power',
+    hotspot: 'powerPanel',
+    requires: [{ type: 'item', id: 'battery' }],
     rewards: [],
-    consumes: ['fuse'],
-    hint: 'The door has no power. The panel has an empty fuse slot.',
-    lockedMessage: 'The panel has an empty fuse slot. Nothing works without power.',
-    solvedMessage: 'The fuse slots in. Lights flicker on and the door reader beeps.',
+    consumes: ['battery'],
+    hint: 'The building has no power. The emergency power unit has an empty battery slot.',
+    lockedMessage: 'The emergency power unit has an empty battery slot. Nothing works without power.',
+    solvedMessage: 'The battery clicks in. Emergency power hums on, the lights come back and the door reader beeps.',
   },
   exitDoor: {
     id: 'exitDoor',
     name: 'Exit door',
     hotspot: 'door',
     requires: [
-      { type: 'puzzle', id: 'fuseBox' },
+      { type: 'puzzle', id: 'backupPower' },
       { type: 'item', id: 'keycard' },
     ],
     rewards: [],
@@ -118,11 +118,11 @@ export const HOTSPOTS: Record<HotspotId, Hotspot> = {
     description: 'A steel safe with a rotating dial.',
     puzzle: 'safeDial',
   },
-  fuseBoxPanel: {
-    id: 'fuseBoxPanel',
-    label: 'Power panel',
-    description: 'A grey panel with an empty fuse slot.',
-    puzzle: 'fuseBox',
+  powerPanel: {
+    id: 'powerPanel',
+    label: 'Emergency power unit',
+    description: 'An emergency power unit with an empty battery slot.',
+    puzzle: 'backupPower',
   },
   door: {
     id: 'door',
