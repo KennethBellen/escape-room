@@ -211,9 +211,9 @@ export default function SafeDial({ onClose }: SafeDialProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="safe-dial-title"
-      className="fixed inset-0 z-30 flex items-end justify-center bg-black/75 p-4 sm:items-center"
+      className="fixed inset-0 z-30 flex justify-center overflow-y-auto bg-black/75 p-4"
     >
-      <div className="relative w-full max-w-sm overflow-hidden rounded-2xl border-4 border-neutral-950 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 p-5 shadow-2xl">
+      <div className="relative mt-auto w-full max-w-sm overflow-hidden rounded-2xl border-4 border-neutral-950 bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 p-5 shadow-2xl sm:my-auto short-landscape:grid short-landscape:max-w-2xl short-landscape:grid-cols-[auto_minmax(0,1fr)] short-landscape:items-center short-landscape:gap-x-6">
         {['top-3 left-3', 'top-3 right-3', 'bottom-3 left-3', 'bottom-3 right-3'].map((position) => (
           <span
             key={position}
@@ -222,7 +222,7 @@ export default function SafeDial({ onClose }: SafeDialProps) {
           />
         ))}
 
-        <div className="mb-4 text-center">
+        <div className="mb-4 text-center short-landscape:col-start-2 short-landscape:mb-3">
           <h2 id="safe-dial-title" className="text-xs font-bold tracking-[0.35em] text-slate-300 uppercase">
             Wall safe
           </h2>
@@ -232,7 +232,7 @@ export default function SafeDial({ onClose }: SafeDialProps) {
         <div
           aria-live="polite"
           aria-label={`Code entered: ${entered.length} of ${CODE_LENGTH} digits`}
-          className={`mb-5 flex justify-center gap-2 rounded-xl border-2 border-slate-900 bg-slate-950 p-2 shadow-inner ${
+          className={`mb-5 flex justify-center gap-2 rounded-xl border-2 border-slate-900 bg-slate-950 p-2 shadow-inner short-landscape:col-start-2 short-landscape:mb-3 ${
             status === 'wrong' ? 'motion-safe:animate-shake' : ''
           }`}
         >
@@ -251,7 +251,7 @@ export default function SafeDial({ onClose }: SafeDialProps) {
           })}
         </div>
 
-        <div className="relative mx-auto mb-5 size-60">
+        <div className="relative mx-auto mb-5 size-60 short-landscape:col-start-1 short-landscape:row-span-4 short-landscape:row-start-1 short-landscape:mb-0 short-landscape:size-48">
           <div
             aria-hidden="true"
             className="absolute -top-1 left-1/2 z-10 -translate-x-1/2 border-x-[10px] border-t-[16px] border-x-transparent border-t-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.7)]"
@@ -278,7 +278,7 @@ export default function SafeDial({ onClose }: SafeDialProps) {
           </div>
         </div>
 
-        <div className="mb-3 grid grid-cols-[auto_1fr_auto] items-center gap-3">
+        <div className="mb-3 grid grid-cols-[auto_1fr_auto] items-center gap-3 short-landscape:col-start-2">
           <button
             type="button"
             onClick={() => turn(-1)}
@@ -305,7 +305,7 @@ export default function SafeDial({ onClose }: SafeDialProps) {
           </button>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-2 short-landscape:col-start-2">
           <button
             type="button"
             onClick={() => {

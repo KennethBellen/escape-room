@@ -85,12 +85,12 @@ export default function Room({ onOpenPuzzle }: RoomProps) {
   }
 
   return (
-    <div className="flex h-full flex-col justify-center">
+    <div className="flex h-full flex-col justify-center sm:[container-type:size]">
       <div className="overflow-x-auto">
         <div
           onPointerMove={moveBeam}
           onPointerDown={moveBeam}
-          className={`relative mx-auto aspect-[16/10] w-full max-w-5xl min-w-[640px] overflow-hidden rounded-xl border border-neutral-800 ${
+          className={`relative mx-auto aspect-[16/10] w-full max-w-5xl min-w-[640px] overflow-hidden rounded-xl border border-neutral-800 sm:w-[min(100cqw,calc(100cqh*1.6))] sm:min-w-0 ${
             flashlightOn ? 'cursor-crosshair touch-none' : ''
           }`}
         >

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant short-landscape (@media (orientation: landscape) and (max-height: 500px));
 
 :root {
   --background: #ffffff;

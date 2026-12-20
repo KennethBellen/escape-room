@@ -51,9 +51,9 @@ export default function SymbolLock({ onClose }: SymbolLockProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="symbol-lock-title"
-      className="fixed inset-0 z-30 flex items-end justify-center bg-black/70 p-4 sm:items-center"
+      className="fixed inset-0 z-30 flex justify-center overflow-y-auto bg-black/70 p-4"
     >
-      <div className="w-full max-w-sm space-y-5 rounded-xl border border-neutral-800 bg-neutral-900 p-5">
+      <div className="w-full max-w-sm space-y-5 rounded-xl border border-neutral-800 bg-neutral-900 p-5 mt-auto sm:my-auto">
         <div className="space-y-1 text-center">
           <h2 id="symbol-lock-title" className="text-lg font-semibold">
             Symbol lock

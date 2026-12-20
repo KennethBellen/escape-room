@@ -1,5 +1,16 @@
 import type { ReactNode } from 'react';
 import type { HotspotId } from '@/game/types';
+import { NOTE_CORNERS } from './layout';
+import {
+  BACK_WALL,
+  front,
+  onFloor,
+  onRightWall,
+  points,
+  project,
+  VANISHING_POINT,
+  type Vec3,
+} from './perspective';
 import { SCENE_HEIGHT, SCENE_WIDTH, type Point } from './layout';
 
 export interface RoomArtProps {
@@ -14,31 +25,69 @@ export interface RoomArtProps {
   urgent: boolean;
 }
 
+const INK = '#0b0f1a';
 const BEAM_RADIUS = 120;
+const FAR = 2.2;
+const FLOOR = BACK_WALL.bottom;
 
-const INK = '#0d1220';
-const LINE = 4;
+interface Material {
+  front: string;
+  top: string;
+  side: string;
+  bottom: string;
+}
 
-const BOOKS = [
-  { color: '#9b2c2c', height: 96 },
-  { color: '#2c5282', height: 84 },
-  { color: '#2f855a', height: 100 },
-  { color: '#b7791f', height: 78 },
-  { color: '#6b46c1', height: 92 },
-  { color: '#4a5568', height: 86 },
-];
+const WOOD: Material = { front: 'url(#wood)', top: '#b47e58', side: '#5a3925', bottom: '#43291a' };
+const STEEL: Material = { front: 'url(#steel)', top: '#b8c2d2', side: '#4b5466', bottom: '#373e4c' };
+const DARK: Material = { front: '#151a26', top: '#3a4256', side: '#202634', bottom: '#11151f' };
+const FRAME: Material = { front: 'url(#gold)', top: '#d2a85f', side: '#7c5a2a', bottom: '#5e4320' };
+const CLAY: Material = { front: 'url(#clay)', top: '#e08a5c', side: '#7f3b20', bottom: '#652f19' };
+const BOOK_COLORS = ['#b83a3a', '#3567a8', '#3f8f5a', '#c9902f', '#7a52c4', '#5b6678'];
 
-const LEAVES = [
-  [40, 60, -30],
-  [70, 110, 20],
-  [48, 160, -40],
-  [90, 205, 10],
-  [60, 255, -20],
-  [130, 40, 35],
-  [170, 80, -15],
-  [150, 130, 30],
-  [200, 30, -25],
-] as const;
+function Solid({
+  x1,
+  y1,
+  x2,
+  y2,
+  z1,
+  z2,
+  material,
+}: {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  z1: number;
+  z2: number;
+  material: Material;
+}) {
+  const { x: vx, y: vy } = VANISHING_POINT;
+  return (
+    <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">
+      {y1 > vy && (
+        <polygon points={points([x1, y1, z1], [x2, y1, z1], [x2, y1, z2], [x1, y1, z2])} fill={material.top} />
+      )}
+      {y2 < vy && (
+        <polygon points={points([x1, y2, z1], [x2, y2, z1], [x2, y2, z2], [x1, y2, z2])} fill={material.bottom} />
+      )}
+      {x1 > vx && (
+        <polygon points={points([x1, y1, z1], [x1, y2, z1], [x1, y2, z2], [x1, y1, z2])} fill={material.side} />
+      )}
+      {x2 < vx && (
+        <polygon points={points([x2, y1, z1], [x2, y2, z1], [x2, y2, z2], [x2, y1, z2])} fill={material.side} />
+      )}
+      <polygon points={points(...front(x1, y1, x2, y2, z2))} fill={material.front} />
+    </g>
+  );
+}
+
+function WallShadow({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y2: number }) {
+  return <polygon points={points(...front(x1 + 14, y1 + 16, x2 + 18, y2 + 22, 0))} fill="#000" opacity="0.4" filter="url(#soft)" />;
+}
+
+function FloorShadow({ x1, x2, z1, z2 }: { x1: number; x2: number; z1: number; z2: number }) {
+  return <polygon points={points(...onFloor(x1 - 16, x2 + 30, z1 - 0.03, z2 + 0.06, FLOOR))} fill="#000" opacity="0.45" filter="url(#soft)" />;
+}
 
 export default function RoomArt({
   noteFound,
@@ -51,20 +100,28 @@ export default function RoomArt({
   clock,
   urgent,
 }: RoomArtProps) {
+  const { left: L, right: R, top: T } = BACK_WALL;
+  const plant = project(375, 612, 1.05);
+  const dial = project(1040, 310, 0.28);
+  const digitColor = urgent ? '#f87171' : '#fbbf24';
+  const clockCenter = project(1195, 186, 0.12);
+
   const outlines: Record<HotspotId, ReactNode> = {
-    bookshelf: noteFound ? null : (
-      <rect x="290" y="318" width="48" height="64" transform="rotate(-14 312 350)" />
-    ),
-    painting: <rect x="470" y="120" width="320" height="240" rx="6" />,
-    drawer: drawerOpen ? (
-      <rect x="606" y="930" width="388" height="70" rx="6" />
-    ) : (
-      <rect x="620" y="884" width="360" height="100" rx="6" />
-    ),
-    safe: <rect x="900" y="150" width="200" height="200" rx="10" />,
-    fuseBoxPanel: <rect x="1130" y="300" width="120" height="200" rx="8" />,
-    door: <rect x="1300" y="110" width="240" height="530" />,
+    bookshelf: noteFound ? null : <polygon points={points(...NOTE_CORNERS)} />,
+    painting: <polygon points={points(...front(660, 190, 900, 370, 0.05))} />,
+    drawer: <polygon points={points(...front(855, 558, 1005, 628, drawerOpen ? 1.42 : 1.13))} />,
+    safe: <polygon points={points(...front(960, 230, 1120, 390, 0.28))} />,
+    fuseBoxPanel: <polygon points={points(...front(1170, 330, 1250, 470, 0.15))} />,
+    door: <polygon points={points(...onRightWall(330, FLOOR, 0.35, 0.95))} />,
   };
+
+  const conduit: Vec3[] = [
+    [1210, 330, 0.08],
+    [1210, T + 8, 0.08],
+    [R - 8, T + 8, 0.08],
+    [R - 8, T + 8, 0.235],
+    [R - 8, 440, 0.235],
+  ];
 
   return (
     <svg
@@ -73,24 +130,48 @@ export default function RoomArt({
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="back-wall" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#3a4766" />
-          <stop offset="100%" stopColor="#2a3450" />
+          <stop offset="100%" stopColor="#2b3550" />
+        </linearGradient>
+        <linearGradient id="left-wall" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#1f2739" />
+          <stop offset="100%" stopColor="#303c57" />
+        </linearGradient>
+        <linearGradient id="right-wall" x1="1" y1="0" x2="0" y2="0">
+          <stop offset="0%" stopColor="#1c2335" />
+          <stop offset="100%" stopColor="#2c3752" />
+        </linearGradient>
+        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#262f45" />
+          <stop offset="100%" stopColor="#151b2a" />
+        </linearGradient>
+        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#9a6845" />
+          <stop offset="100%" stopColor="#6d452e" />
+        </linearGradient>
+        <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#9aa5b8" />
+          <stop offset="100%" stopColor="#5b6577" />
+        </linearGradient>
+        <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#c99a4f" />
+          <stop offset="100%" stopColor="#8a6430" />
+        </linearGradient>
+        <linearGradient id="clay" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#d27548" />
+          <stop offset="100%" stopColor="#9c4c2a" />
         </linearGradient>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#3d5a80" />
           <stop offset="100%" stopColor="#1f2f47" />
         </linearGradient>
-        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#64748b" />
-          <stop offset="100%" stopColor="#1e293b" />
-        </linearGradient>
         <linearGradient id="lamp-cone" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#fde68a" stopOpacity="0.45" />
+          <stop offset="0%" stopColor="#fde68a" stopOpacity="0.5" />
           <stop offset="100%" stopColor="#fde68a" stopOpacity="0" />
         </linearGradient>
-        <radialGradient id="alarm" cx="74%" cy="0%" r="80%">
-          <stop offset="0%" stopColor="#ef4444" stopOpacity="0.4" />
+        <radialGradient id="alarm" cx="28%" cy="10%" r="80%">
+          <stop offset="0%" stopColor="#ef4444" stopOpacity="0.38" />
           <stop offset="100%" stopColor="#ef4444" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="beam-edge">
@@ -113,181 +194,79 @@ export default function RoomArt({
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
+        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="10" />
+        </filter>
       </defs>
 
-      {/* Wall, wainscoting and floor */}
-      <rect width={SCENE_WIDTH} height="640" fill="url(#wall)" />
-      <rect y="470" width={SCENE_WIDTH} height="170" fill="#232b42" />
-      <rect y="462" width={SCENE_WIDTH} height="12" fill="#46557a" />
-      {[160, 480, 800, 1120, 1440].map((x) => (
-        <rect key={x} x={x - 110} y="495" width="220" height="120" rx="6" fill="none" stroke="#2d3756" strokeWidth="4" />
-      ))}
-      <rect y="640" width={SCENE_WIDTH} height="360" fill="#1b2134" />
-      <rect y="636" width={SCENE_WIDTH} height="10" fill="#141a2b" />
-      {[0, 200, 400, 600, 800, 1000, 1200, 1400, 1600].map((x) => (
-        <line key={x} x1={x} y1="646" x2={x + (x - 800) * 0.25} y2="780" stroke="#232a40" strokeWidth="3" />
-      ))}
+      {/* Room shell: ceiling, side walls, floor and back wall in one-point perspective */}
+      <polygon points={points([L, T, 0], [R, T, 0], [R, T, FAR], [L, T, FAR])} fill="#161d2e" />
+      <polygon points={points([L, T, 0], [L, FLOOR, 0], [L, FLOOR, FAR], [L, T, FAR])} fill="url(#left-wall)" />
+      <polygon points={points([R, T, 0], [R, FLOOR, 0], [R, FLOOR, FAR], [R, T, FAR])} fill="url(#right-wall)" />
+      <polygon points={points([L, FLOOR, 0], [R, FLOOR, 0], [R, FLOOR, FAR], [L, FLOOR, FAR])} fill="url(#floor)" />
+      <polygon points={points(...front(L, T, R, FLOOR, 0))} fill="url(#back-wall)" stroke={INK} strokeWidth="3" />
 
-      {/* Bookshelf */}
-      <rect x="60" y="120" width="300" height="520" rx="6" fill="#6b4430" stroke={INK} strokeWidth={LINE} />
-      <rect x="78" y="138" width="264" height="484" fill="#3a2418" />
-      <rect x="60" y="120" width="300" height="10" fill="#8a5a3f" />
-      {[250, 380, 510].map((y) => (
-        <g key={y}>
-          <rect x="78" y={y} width="264" height="16" fill="#7a4d36" />
-          <rect x="78" y={y + 16} width="264" height="6" fill="#2a1a11" />
-        </g>
-      ))}
-      <circle cx="140" cy="196" r="34" fill="#2b6cb0" stroke={INK} strokeWidth="3" />
-      <path d="M112 186 Q140 170 168 190 M118 210 Q140 222 162 206" stroke="#68d391" strokeWidth="6" fill="none" />
-      <rect x="128" y="230" width="24" height="20" fill="#b7791f" stroke={INK} strokeWidth="3" />
-      <rect x="220" y="196" width="96" height="54" rx="3" fill="#c69c6d" stroke={INK} strokeWidth="3" />
-      <line x1="220" y1="214" x2="316" y2="214" stroke="#8b6a45" strokeWidth="4" />
-      {[266, 396, 526].map((shelfBottom, row) => (
-        <g key={shelfBottom}>
-          {BOOKS.map((book, index) => {
-            const height = book.height - ((index + row) % 3) * 10;
-            const x = 92 + index * 40;
-            const y = shelfBottom + 114 - height;
-            return (
-              <g key={index}>
-                <rect x={x} y={y} width="32" height={height} rx="2" fill={book.color} stroke={INK} strokeWidth="3" />
-                <rect x={x + 6} y={y + 12} width="20" height="5" fill="#ffffff" opacity="0.35" />
-              </g>
-            );
-          })}
-        </g>
-      ))}
-      {!noteFound && (
-        <g transform="rotate(-14 312 350)">
-          <rect x="290" y="318" width="48" height="64" fill="#f3e9cf" stroke={INK} strokeWidth="3" />
-          <path d="M298 336 H330 M298 348 H324 M298 360 H328" stroke="#a08c66" strokeWidth="3" />
-        </g>
-      )}
+      {/* Wainscoting and baseboards wrapping around the room */}
+      <polygon points={points(...front(L, 520, R, FLOOR, 0))} fill="#26304a" />
+      <polygon points={points([L, 520, 0], [L, FLOOR, 0], [L, FLOOR, FAR], [L, 520, FAR])} fill="#1d2538" />
+      <polygon points={points([R, 520, 0], [R, FLOOR, 0], [R, FLOOR, FAR], [R, 520, FAR])} fill="#1a2133" />
+      <polyline points={points([L, 520, FAR], [L, 520, 0], [R, 520, 0], [R, 520, FAR])} fill="none" stroke="#4a5878" strokeWidth="5" />
+      <polyline points={points([L, 672, FAR], [L, 672, 0], [R, 672, 0], [R, 672, FAR])} fill="none" stroke="#111624" strokeWidth="7" />
 
-      {/* Hanging vines */}
-      <path d="M0 0 C60 60 30 140 70 200 S60 260 70 300" stroke="#2f6b42" strokeWidth="6" fill="none" />
-      <path d="M100 0 C150 50 140 100 170 140" stroke="#2f6b42" strokeWidth="6" fill="none" />
-      {LEAVES.map(([x, y, angle], index) => (
-        <ellipse
-          key={index}
-          cx={x}
-          cy={y}
-          rx="18"
-          ry="10"
-          transform={`rotate(${angle} ${x} ${y})`}
-          fill={index % 2 ? '#48bb78' : '#38a169'}
-          stroke={INK}
-          strokeWidth="2.5"
+      {/* Floor tiles converging on the vanishing point */}
+      <g stroke="#2d3852" strokeWidth="2">
+        {[440, 560, 680, 800, 920, 1040, 1160].map((x) => {
+          const a = project(x, FLOOR, 0);
+          const b = project(x, FLOOR, FAR);
+          return <line key={x} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />;
+        })}
+        {[0.2, 0.45, 0.75, 1.1, 1.5].map((z) => {
+          const a = project(L, FLOOR, z);
+          const b = project(R, FLOOR, z);
+          return <line key={z} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />;
+        })}
+      </g>
+
+      {/* Rug */}
+      <polygon points={points(...onFloor(470, 1130, 0.55, 1.45, FLOOR))} fill="#5a2a35" stroke={INK} strokeWidth="3" />
+      <polygon points={points(...onFloor(500, 1100, 0.62, 1.38, FLOOR))} fill="none" stroke="#c9a26b" strokeWidth="4" opacity="0.6" />
+
+      {/* Left wall vent */}
+      <polygon points={points([L, 170, 0.5], [L, 170, 0.95], [L, 250, 0.95], [L, 250, 0.5])} fill="#2f3a52" stroke={INK} strokeWidth="3" />
+      {[0, 1, 2, 3].map((i) => (
+        <polyline
+          key={i}
+          points={points([L, 185 + i * 18, 0.55], [L, 185 + i * 18, 0.9])}
+          stroke="#151b2a"
+          strokeWidth="5"
         />
       ))}
 
-      {/* Painting */}
-      <rect x="470" y="120" width="320" height="240" rx="6" fill="#a07a42" stroke={INK} strokeWidth={LINE} />
-      <rect x="488" y="138" width="284" height="204" fill="#7a5a2e" />
-      <rect x="500" y="150" width="260" height="180" fill="url(#sky)" />
-      <circle cx="700" cy="190" r="20" fill="#e2e8f0" opacity="0.85" />
-      <polygon points="500,330 570,240 620,290 680,215 760,330" fill="#2c4260" />
-      <polygon points="500,330 550,290 610,330" fill="#22344d" />
-      <rect x="500" y="300" width="260" height="30" fill="#1a2a40" opacity="0.7" />
-
-      {/* Pendant lamp */}
-      <line x1="840" y1="0" x2="840" y2="70" stroke={INK} strokeWidth="4" />
-      {powered && <polygon points="790,112 890,112 1010,470 670,470" fill="url(#lamp-cone)" />}
-      <polygon points="805,70 875,70 905,112 775,112" fill="#2f3a4f" stroke={INK} strokeWidth="3" />
-      <circle
-        cx="840"
-        cy="118"
-        r="14"
-        fill={powered ? '#fde68a' : '#4a5568'}
+      {/* Ceiling light panel */}
+      {powered && (
+        <polygon
+          points={points([720, T, 0.95], [880, T, 0.95], [1040, 530, 1.15], [650, 530, 1.15])}
+          fill="url(#lamp-cone)"
+          opacity="0.7"
+        />
+      )}
+      <polygon
+        points={points([710, T, 0.5], [890, T, 0.5], [890, T, 0.95], [710, T, 0.95])}
+        fill="#252d40"
         stroke={INK}
         strokeWidth="3"
+      />
+      <polygon
+        points={points([725, T, 0.56], [875, T, 0.56], [875, T, 0.89], [725, T, 0.89])}
+        fill={powered ? '#fef3c7' : '#3a4358'}
         filter={powered ? 'url(#glow)' : undefined}
       />
 
-      {/* Wall safe */}
-      <rect x="900" y="150" width="200" height="200" rx="10" fill="#4a5568" stroke={INK} strokeWidth={LINE} />
-      {safeOpen ? (
-        <g>
-          <rect x="916" y="166" width="168" height="168" fill="#0b0f19" />
-          <rect x="916" y="270" width="168" height="10" fill="#2d3748" />
-          <polygon points="916,166 860,186 860,314 916,334" fill="#718096" stroke={INK} strokeWidth="3" />
-        </g>
-      ) : (
-        <g>
-          <rect x="916" y="166" width="168" height="168" rx="6" fill="#718096" stroke={INK} strokeWidth="3" />
-          <rect x="916" y="166" width="168" height="10" fill="#a0aec0" opacity="0.5" />
-          <circle cx="1000" cy="250" r="46" fill="#2d3748" stroke="#cbd5e0" strokeWidth="5" />
-          {Array.from({ length: 10 }, (_, index) => (
-            <line
-              key={index}
-              x1="1000"
-              y1="210"
-              x2="1000"
-              y2="220"
-              stroke="#cbd5e0"
-              strokeWidth="3"
-              transform={`rotate(${index * 36} 1000 250)`}
-            />
-          ))}
-          <circle cx="1000" cy="250" r="14" fill="#4a5568" stroke="#cbd5e0" strokeWidth="3" />
-          <rect x="1058" y="226" width="12" height="48" rx="4" fill="#cbd5e0" stroke={INK} strokeWidth="2" />
-        </g>
-      )}
-
-      {/* Conduit from the power panel to the door reader */}
-      <path d="M1191 300 V60 H1270 V360" stroke="#4a5568" strokeWidth="14" fill="none" strokeLinejoin="round" />
-      <path d="M1191 300 V60 H1270 V360" stroke={powered ? '#facc15' : '#2d3748'} strokeWidth="4" fill="none" strokeLinejoin="round" />
-
-      {/* Power panel */}
-      <rect x="1130" y="300" width="120" height="200" rx="8" fill="#718096" stroke={INK} strokeWidth={LINE} />
-      {Array.from({ length: 5 }, (_, index) => (
-        <polygon
-          key={index}
-          points={`${1142 + index * 22},322 ${1152 + index * 22},306 ${1162 + index * 22},306 ${1152 + index * 22},322`}
-          fill="#facc15"
-        />
-      ))}
-      <rect x="1160" y="350" width="60" height="80" rx="6" fill="#1a202c" stroke={INK} strokeWidth="3" />
-      {powered && <rect x="1176" y="362" width="28" height="56" rx="6" fill="#e2e8f0" stroke={INK} strokeWidth="2" />}
-      <circle
-        cx="1190"
-        cy="466"
-        r="10"
-        fill={powered ? '#22c55e' : '#ef4444'}
-        filter="url(#glow)"
-        className={powered ? '' : 'motion-safe:animate-pulse'}
-      />
-
-      {/* Keycard reader */}
-      <rect x="1256" y="360" width="34" height="72" rx="6" fill="#1a202c" stroke={INK} strokeWidth="3" />
-      <rect x="1263" y="372" width="20" height="8" rx="2" fill={powered ? '#22c55e' : '#7f1d1d'} filter={powered ? 'url(#glow)' : undefined} />
-      <rect x="1264" y="392" width="18" height="30" rx="3" fill="#2d3748" />
-
-      {/* Exit door */}
-      <rect x="1300" y="110" width="240" height="530" fill="#1c2436" stroke={INK} strokeWidth={LINE} />
-      {escaped ? (
-        <g>
-          <rect x="1316" y="126" width="208" height="514" fill="#e2e8f0" />
-          <polygon points="1316,126 1360,150 1360,620 1316,640" fill="#3a4a64" stroke={INK} strokeWidth="3" />
-        </g>
-      ) : (
-        <g>
-          <rect x="1316" y="126" width="208" height="514" fill="#3a4a64" stroke={INK} strokeWidth="3" />
-          <rect x="1356" y="160" width="128" height="140" rx="6" fill="url(#glass)" stroke={INK} strokeWidth="3" />
-          <line x1="1370" y1="270" x2="1420" y2="180" stroke="#94a3b8" strokeWidth="4" opacity="0.5" />
-          <rect x="1340" y="340" width="160" height="230" rx="6" fill="none" stroke="#2d3a52" strokeWidth="4" />
-          <rect x="1488" y="390" width="22" height="16" rx="4" fill="#cbd5e1" stroke={INK} strokeWidth="2" />
-          <rect x="1460" y="394" width="40" height="10" rx="4" fill="#cbd5e1" stroke={INK} strokeWidth="2" />
-          <rect x="1316" y="600" width="208" height="40" fill="#4a5a76" />
-        </g>
-      )}
-
       {/* Emergency beacon */}
-      <rect x="1080" y="0" width="70" height="20" rx="4" fill="#4a5568" stroke={INK} strokeWidth="3" />
+      <Solid x1={470} y1={128} x2={520} y2={150} z1={0} z2={0.06} material={DARK} />
       <circle
-        cx="1115"
-        cy="28"
+        cx={project(495, 160, 0.06).x}
+        cy={project(495, 160, 0.06).y}
         r="16"
         fill={powered ? '#7f1d1d' : '#ef4444'}
         stroke={INK}
@@ -295,76 +274,211 @@ export default function RoomArt({
         filter={powered ? undefined : 'url(#glow)'}
       />
 
-      {/* Desk in the foreground */}
-      <polygon points="120,770 1480,770 1600,870 0,870" fill="#8a5a3f" stroke={INK} strokeWidth={LINE} />
-      <polygon points="120,770 1480,770 1494,782 106,782" fill="#a06b4c" />
-      <rect x="0" y="870" width={SCENE_WIDTH} height="130" fill="#5c3826" stroke={INK} strokeWidth={LINE} />
-      <rect x="0" y="870" width={SCENE_WIDTH} height="10" fill="#6e4530" />
-
-      {/* Desk drawer with the symbol lock */}
-      {drawerOpen ? (
-        <g>
-          <rect x="620" y="884" width="360" height="56" fill="#140b06" stroke={INK} strokeWidth="3" />
-          <rect x="606" y="930" width="388" height="70" rx="6" fill="#7a4d36" stroke={INK} strokeWidth={LINE} />
-          <rect x="770" y="956" width="60" height="12" rx="6" fill="#d6d3d1" stroke={INK} strokeWidth="2" />
+      {/* Bookshelf */}
+      <WallShadow x1={380} y1={250} x2={600} y2={FLOOR} />
+      <Solid x1={380} y1={250} x2={600} y2={FLOOR} z1={0} z2={0.35} material={WOOD} />
+      <polygon points={points(...front(395, 265, 585, 675, 0.35))} fill="#2e1c12" stroke={INK} strokeWidth="2" />
+      {[390, 520].map((y) => (
+        <g key={y}>
+          <polygon points={points(...front(395, y, 585, y + 12, 0.35))} fill="#a06f4c" stroke={INK} strokeWidth="2" />
         </g>
-      ) : (
+      ))}
+      {[
+        { top: 272, bottom: 390, count: 4 },
+        { top: 402, bottom: 520, count: 5 },
+        { top: 532, bottom: 675, count: 6 },
+      ].map((shelf, row) =>
+        Array.from({ length: shelf.count }, (_, i) => {
+          const x = 405 + i * 29;
+          const height = shelf.bottom - shelf.top - 8 - ((i + row) % 3) * 10;
+          const color = BOOK_COLORS[(i + row * 2) % BOOK_COLORS.length];
+          return (
+            <g key={`${row}-${i}`}>
+              <polygon points={points(...front(x, shelf.bottom - height, x + 23, shelf.bottom, 0.33))} fill={color} stroke={INK} strokeWidth="2" />
+              <polygon points={points(...front(x + 5, shelf.bottom - height + 12, x + 18, shelf.bottom - height + 18, 0.33))} fill="#fff" opacity="0.35" />
+            </g>
+          );
+        }),
+      )}
+      <circle cx={project(545, 345, 0.3).x} cy={project(545, 345, 0.3).y} r="28" fill="#2b6cb0" stroke={INK} strokeWidth="2.5" />
+      <path
+        d={`M${project(523, 340, 0.3).x} ${project(523, 340, 0.3).y} Q${project(545, 325, 0.3).x} ${project(545, 325, 0.3).y} ${project(567, 343, 0.3).x} ${project(567, 343, 0.3).y}`}
+        stroke="#68d391"
+        strokeWidth="5"
+        fill="none"
+      />
+      <polygon points={points(...front(536, 373, 554, 390, 0.32))} fill="#b7791f" stroke={INK} strokeWidth="2" />
+      {!noteFound && (
         <g>
-          <rect x="620" y="884" width="360" height="100" rx="6" fill="#6e4530" stroke={INK} strokeWidth={LINE} />
-          <rect x="680" y="900" width="240" height="44" rx="6" fill="#3a2418" stroke={INK} strokeWidth="3" />
-          {['■', '◆', '●', '▲'].map((symbol, index) => (
-            <text
-              key={symbol}
-              x={710 + index * 60}
-              y="932"
-              textAnchor="middle"
-              fontSize="24"
-              fill="#f6e05e"
-            >
-              {symbol}
-            </text>
-          ))}
-          <rect x="770" y="956" width="60" height="12" rx="6" fill="#d6d3d1" stroke={INK} strokeWidth="2" />
+          <polygon points={points(...NOTE_CORNERS)} fill="#f3e9cf" stroke={INK} strokeWidth="2.5" />
+          {[0, 1, 2].map((i) => {
+            const a = project(553, 424 + i * 9, 0.37);
+            const b = project(570, 421 + i * 9, 0.37);
+            return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#a08c66" strokeWidth="3" />;
+          })}
         </g>
       )}
 
-      {/* Things on the desk */}
-      <ellipse cx="250" cy="806" rx="70" ry="12" fill="#000" opacity="0.25" />
-      <polygon points="210,740 290,740 278,806 222,806" fill="#c05621" stroke={INK} strokeWidth="3" />
-      <rect x="204" y="732" width="92" height="14" rx="4" fill="#dd6b20" stroke={INK} strokeWidth="3" />
+      {/* Painting */}
+      <WallShadow x1={660} y1={190} x2={900} y2={370} />
+      <Solid x1={660} y1={190} x2={900} y2={370} z1={0} z2={0.05} material={FRAME} />
+      <polygon points={points(...front(676, 206, 884, 354, 0.05))} fill="url(#sky)" stroke={INK} strokeWidth="2" />
+      <circle cx={project(840, 240, 0.05).x} cy={project(840, 240, 0.05).y} r="14" fill="#e2e8f0" opacity="0.85" />
+      <polygon points={points([676, 354, 0.05], [740, 285, 0.05], [785, 320, 0.05], [835, 268, 0.05], [884, 354, 0.05])} fill="#2c4260" />
+      <polygon points={points(...front(676, 335, 884, 354, 0.05))} fill="#1a2a40" opacity="0.7" />
+
+      {/* Wall safe */}
+      <WallShadow x1={960} y1={230} x2={1120} y2={390} />
+      <Solid x1={960} y1={230} x2={1120} y2={390} z1={0} z2={0.28} material={STEEL} />
+      {safeOpen ? (
+        <g>
+          <polygon points={points(...front(972, 242, 1108, 378, 0.28))} fill="#05070d" />
+          <polygon points={points(...front(972, 330, 1108, 338, 0.2))} fill="#2d3748" />
+          <polygon points={points([1108, 242, 0.28], [1108, 378, 0.28], [1108, 378, 0.72], [1108, 242, 0.72])} fill="url(#steel)" stroke={INK} strokeWidth="2.5" />
+        </g>
+      ) : (
+        <g>
+          <polygon points={points(...front(972, 242, 1108, 378, 0.28))} fill="#8e99ab" stroke={INK} strokeWidth="2.5" />
+          <circle cx={dial.x} cy={dial.y} r="40" fill="#2d3748" stroke="#cbd5e0" strokeWidth="4" />
+          {Array.from({ length: 10 }, (_, i) => (
+            <line
+              key={i}
+              x1={dial.x}
+              y1={dial.y - 34}
+              x2={dial.x}
+              y2={dial.y - 26}
+              stroke="#cbd5e0"
+              strokeWidth="3"
+              transform={`rotate(${i * 36} ${dial.x} ${dial.y})`}
+            />
+          ))}
+          <circle cx={dial.x} cy={dial.y} r="12" fill="#4a5568" stroke="#cbd5e0" strokeWidth="2" />
+          <polygon points={points(...front(1090, 290, 1098, 330, 0.29))} fill="#d1d5db" stroke={INK} strokeWidth="2" />
+        </g>
+      )}
+
+      {/* Power panel and the cable to the door reader */}
+      <polyline points={points(...conduit)} fill="none" stroke="#4a5568" strokeWidth="11" strokeLinejoin="round" />
+      <polyline points={points(...conduit)} fill="none" stroke={powered ? '#facc15' : '#2d3748'} strokeWidth="4" strokeLinejoin="round" />
+      <WallShadow x1={1170} y1={330} x2={1250} y2={470} />
+      <Solid x1={1170} y1={330} x2={1250} y2={470} z1={0} z2={0.15} material={STEEL} />
+      {[0, 1, 2, 3].map((i) => (
+        <polygon
+          key={i}
+          points={points([1178 + i * 17, 352, 0.15], [1186 + i * 17, 340, 0.15], [1193 + i * 17, 340, 0.15], [1185 + i * 17, 352, 0.15])}
+          fill="#facc15"
+        />
+      ))}
+      <polygon points={points(...front(1190, 365, 1230, 425, 0.15))} fill="#111827" stroke={INK} strokeWidth="2.5" />
+      {powered && <polygon points={points(...front(1200, 373, 1220, 417, 0.16))} fill="#e2e8f0" stroke={INK} strokeWidth="2" />}
+      <circle
+        cx={project(1210, 448, 0.15).x}
+        cy={project(1210, 448, 0.15).y}
+        r="9"
+        fill={powered ? '#22c55e' : '#ef4444'}
+        filter="url(#glow)"
+        className={powered ? '' : 'motion-safe:animate-pulse'}
+      />
+
+      {/* Exit door in the right wall, with the card reader beside it */}
+      <polygon points={points(...onRightWall(318, FLOOR, 0.32, 0.98))} fill="#141a28" stroke={INK} strokeWidth="3" />
+      {escaped ? (
+        <g>
+          <polygon points={points(...onRightWall(330, FLOOR, 0.35, 0.95))} fill="#f8fafc" filter="url(#glow)" />
+          <polygon
+            points={points([R, FLOOR, 0.35], [R, FLOOR, 0.95], [1060, FLOOR, 1.15], [1110, FLOOR, 0.32])}
+            fill="#fef3c7"
+            opacity="0.35"
+            filter="url(#soft)"
+          />
+        </g>
+      ) : (
+        <g stroke={INK} strokeWidth="2.5">
+          <polygon points={points(...onRightWall(330, FLOOR, 0.35, 0.95))} fill="#3a4a64" />
+          <polygon points={points(...onRightWall(370, 500, 0.45, 0.85))} fill="#16202f" />
+          <polygon points={points(...onRightWall(545, 660, 0.42, 0.88))} fill="none" stroke="#2b3850" strokeWidth="4" />
+          <polygon points={points(...onRightWall(512, 522, 0.86, 0.92))} fill="#cbd5e1" />
+        </g>
+      )}
+      <polygon points={points(...onRightWall(440, 520, 0.2, 0.27))} fill="#151a26" stroke={INK} strokeWidth="2.5" />
+      <polygon points={points(...onRightWall(452, 460, 0.215, 0.255))} fill={powered ? '#22c55e' : '#7f1d1d'} filter={powered ? 'url(#glow)' : undefined} />
+
+      {/* Potted plant */}
+      <FloorShadow x1={335} x2={415} z1={0.95} z2={1.15} />
+      <Solid x1={335} y1={615} x2={415} y2={FLOOR} z1={0.95} z2={1.15} material={CLAY} />
       {[
-        [250, 700, 0],
-        [218, 690, -35],
-        [282, 690, 35],
-        [200, 716, -60],
-        [300, 716, 60],
-      ].map(([x, y, angle], index) => (
+        [0, -78, 0],
+        [-36, -64, -30],
+        [36, -64, 30],
+        [-56, -34, -60],
+        [56, -34, 60],
+      ].map(([dx, dy, angle], i) => (
         <ellipse
-          key={index}
-          cx={x}
-          cy={y}
+          key={i}
+          cx={plant.x + dx}
+          cy={plant.y + dy}
           rx="16"
-          ry="38"
-          transform={`rotate(${angle} ${x} ${y + 30})`}
-          fill={index % 2 ? '#48bb78' : '#38a169'}
+          ry="46"
+          transform={`rotate(${angle} ${plant.x + dx} ${plant.y + dy + 32})`}
+          fill={i % 2 ? '#48bb78' : '#2f855a'}
           stroke={INK}
-          strokeWidth="3"
+          strokeWidth="2.5"
         />
       ))}
 
-      <ellipse cx="440" cy="812" rx="90" ry="12" fill="#000" opacity="0.25" />
-      <rect x="370" y="776" width="150" height="30" rx="4" fill="#2c7a7b" stroke={INK} strokeWidth="3" />
-      <rect x="384" y="748" width="130" height="28" rx="4" fill="#553c9a" stroke={INK} strokeWidth="3" />
-      <rect x="376" y="784" width="136" height="5" fill="#ffffff" opacity="0.3" />
+      {/* Desk: legs, drawer unit, top */}
+      <FloorShadow x1={650} x2={1040} z1={0.7} z2={1.15} />
+      {[
+        [665, 0.72],
+        [1005, 0.72],
+      ].map(([x, z]) => (
+        <Solid key={`back-${x}`} x1={x} y1={546} x2={x + 20} y2={FLOOR} z1={z} z2={z + 0.05} material={WOOD} />
+      ))}
+      <Solid x1={840} y1={546} x2={1020} y2={640} z1={0.74} z2={1.13} material={WOOD} />
+      {[
+        [665, 1.09],
+        [1005, 1.09],
+      ].map(([x, z]) => (
+        <Solid key={`front-${x}`} x1={x} y1={546} x2={x + 20} y2={FLOOR} z1={z} z2={z + 0.05} material={WOOD} />
+      ))}
+      {drawerOpen ? (
+        <g>
+          <polygon points={points(...front(855, 558, 1005, 628, 1.13))} fill="#140b06" stroke={INK} strokeWidth="2.5" />
+          <Solid x1={855} y1={570} x2={1005} y2={628} z1={1.13} z2={1.42} material={WOOD} />
+          <polygon points={points(...onFloor(866, 994, 1.15, 1.38, 571))} fill="#2a180d" />
+        </g>
+      ) : (
+        <g>
+          <polygon points={points(...front(855, 558, 1005, 628, 1.13))} fill="#8a5a3f" stroke={INK} strokeWidth="2.5" />
+          <polygon points={points(...front(878, 566, 982, 594, 1.13))} fill="#2a180d" stroke={INK} strokeWidth="2" />
+          {['■', '◆', '●', '▲'].map((symbol, i) => {
+            const p = project(894 + i * 24, 588, 1.13);
+            return (
+              <text key={symbol} x={p.x} y={p.y} textAnchor="middle" fontSize="20" fill="#f6e05e">
+                {symbol}
+              </text>
+            );
+          })}
+          <polygon points={points(...front(915, 606, 945, 613, 1.13))} fill="#d6d3d1" stroke={INK} strokeWidth="1.5" />
+        </g>
+      )}
+      <Solid x1={650} y1={530} x2={1040} y2={546} z1={0.7} z2={1.15} material={WOOD} />
 
-      <ellipse cx="1080" cy="814" rx="80" ry="10" fill="#000" opacity="0.25" />
-      <circle cx="1050" cy="790" r="30" fill="url(#glass)" stroke="#2d3748" strokeWidth="8" />
-      <line x1="1072" y1="812" x2="1130" y2="838" stroke="#2d3748" strokeWidth="12" strokeLinecap="round" />
-
-      <g transform="rotate(-8 1300 812)">
-        <rect x="1230" y="790" width="150" height="46" fill="#f3e9cf" stroke={INK} strokeWidth="3" />
-        <path d="M1244 804 H1360 M1244 816 H1340 M1244 828 H1352" stroke="#a08c66" strokeWidth="3" />
-      </g>
+      {/* Things on the desk */}
+      <Solid x1={672} y1={514} x2={752} y2={530} z1={0.8} z2={0.95} material={{ front: '#2c6b6b', top: '#3f8f8f', side: '#1f4f4f', bottom: '#1f4f4f' }} />
+      <Solid x1={678} y1={500} x2={746} y2={514} z1={0.82} z2={0.93} material={{ front: '#5b3b98', top: '#7a52c4', side: '#432c72', bottom: '#432c72' }} />
+      <polygon points={points([770, 529, 0.86], [840, 529, 0.83], [846, 529, 1.0], [776, 529, 1.03])} fill="#f3e9cf" stroke={INK} strokeWidth="2" />
+      <ellipse cx={project(885, 529, 0.98).x} cy={project(885, 529, 0.98).y} rx="22" ry="10" fill="#64748b" stroke="#1f2937" strokeWidth="5" />
+      <line
+        x1={project(905, 529, 1.0).x}
+        y1={project(905, 529, 1.0).y}
+        x2={project(940, 529, 1.08).x}
+        y2={project(940, 529, 1.08).y}
+        stroke="#1f2937"
+        strokeWidth="9"
+        strokeLinecap="round"
+      />
+      <Solid x1={950} y1={496} x2={978} y2={530} z1={0.86} z2={0.93} material={{ front: '#cbd5e1', top: '#e5e7eb', side: '#94a3b8', bottom: '#94a3b8' }} />
 
       {/* Lighting: darker during the brownout, with a hole where the UV beam shines */}
       <rect
@@ -375,29 +489,22 @@ export default function RoomArt({
         mask={beam ? 'url(#beam-hole)' : undefined}
         className="transition-opacity duration-1000"
       />
-      {/* Countdown display above the door, drawn over the darkness but under the red alarm light */}
-      <rect x="1340" y="30" width="160" height="70" rx="8" fill="#0a0a0a" stroke={INK} strokeWidth="4" />
-      <rect x="1348" y="38" width="144" height="54" rx="4" fill="#120d02" />
-      <text
-        x="1420"
-        y="81"
-        textAnchor="middle"
-        fontSize="44"
-        fontWeight="700"
-        fontFamily="ui-monospace, monospace"
-        fill={urgent ? '#f87171' : '#fbbf24'}
-        opacity="0.1"
-      >
+
+      {/* Countdown box on the back wall, over the darkness but under the alarm light */}
+      <Solid x1={1120} y1={150} x2={1280 - 10} y2={222} z1={0} z2={0.12} material={DARK} />
+      <polygon points={points(...front(1128, 158, 1262, 214, 0.12))} fill="#120d02" />
+      <text x={clockCenter.x} y={clockCenter.y} textAnchor="middle" dominantBaseline="central" fontSize="50" fontWeight="700" fontFamily="ui-monospace, monospace" fill={digitColor} opacity="0.1">
         88:88
       </text>
       <text
-        x="1420"
-        y="81"
+        x={clockCenter.x}
+        y={clockCenter.y}
         textAnchor="middle"
-        fontSize="44"
+        dominantBaseline="central"
+        fontSize="50"
         fontWeight="700"
         fontFamily="ui-monospace, monospace"
-        fill={urgent ? '#f87171' : '#fbbf24'}
+        fill={digitColor}
         filter="url(#glow)"
         className={urgent ? 'motion-safe:animate-pulse' : undefined}
       >
@@ -405,17 +512,12 @@ export default function RoomArt({
       </text>
 
       {!powered && (
-        <rect
-          width={SCENE_WIDTH}
-          height={SCENE_HEIGHT}
-          fill="url(#alarm)"
-          className="motion-safe:animate-pulse"
-        />
+        <rect width={SCENE_WIDTH} height={SCENE_HEIGHT} fill="url(#alarm)" className="motion-safe:animate-pulse" />
       )}
 
       {/* Glow around the object under the pointer or finger */}
       {highlighted && (
-        <g fill="none" stroke="#fde68a" strokeWidth="5" filter="url(#glow)">
+        <g fill="none" stroke="#fde68a" strokeWidth="5" strokeLinejoin="round" filter="url(#glow)">
           {outlines[highlighted]}
         </g>
       )}
@@ -426,34 +528,29 @@ export default function RoomArt({
           <circle cx={beam.x} cy={beam.y} r={BEAM_RADIUS} fill="#a855f7" opacity="0.2" />
           <g clipPath="url(#beam-clip)" filter="url(#glow)">
             <text
-              x="630"
-              y="262"
+              x={project(780, 300, 0.06).x}
+              y={project(780, 300, 0.06).y}
               textAnchor="middle"
-              fontSize="56"
-              fontFamily="monospace"
+              fontSize="50"
               fontWeight="700"
+              fontFamily="ui-monospace, monospace"
               fill="#e9d5ff"
             >
               3 1 4 2
             </text>
             <path
-              d="M800 300 Q850 330 880 290"
+              d={`M${project(905, 285, 0.06).x} ${project(905, 285, 0.06).y} Q${project(930, 255, 0.06).x} ${project(930, 255, 0.06).y} ${project(952, 280, 0.06).x} ${project(952, 280, 0.06).y}`}
               stroke="#e9d5ff"
               strokeWidth="6"
               fill="none"
               strokeLinecap="round"
             />
-            <polygon points="872,276 896,284 878,302" fill="#e9d5ff" />
+            <polygon
+              points={`${project(944, 268, 0.06).x},${project(944, 268, 0.06).y} ${project(958, 286, 0.06).x},${project(958, 286, 0.06).y} ${project(940, 288, 0.06).x},${project(940, 288, 0.06).y}`}
+              fill="#e9d5ff"
+            />
           </g>
-          <circle
-            cx={beam.x}
-            cy={beam.y}
-            r={BEAM_RADIUS}
-            fill="none"
-            stroke="#c084fc"
-            strokeOpacity="0.6"
-            strokeWidth="3"
-          />
+          <circle cx={beam.x} cy={beam.y} r={BEAM_RADIUS} fill="none" stroke="#c084fc" strokeOpacity="0.6" strokeWidth="3" />
         </g>
       )}
     </svg>

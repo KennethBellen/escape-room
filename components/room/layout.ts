@@ -1,4 +1,5 @@
 import type { HotspotId } from '@/game/types';
+import { BACK_WALL, front, onRightWall, screenBounds, type Vec3 } from './perspective';
 
 export interface Area {
   x: number;
@@ -10,13 +11,26 @@ export interface Area {
 export const SCENE_WIDTH = 1600;
 export const SCENE_HEIGHT = 1000;
 
+function rotateOnWall(corners: Vec3[], degrees: number): Vec3[] {
+  const cx = corners.reduce((sum, [x]) => sum + x, 0) / corners.length;
+  const cy = corners.reduce((sum, [, y]) => sum + y, 0) / corners.length;
+  const angle = (degrees * Math.PI) / 180;
+  return corners.map(([x, y, z]) => [
+    cx + (x - cx) * Math.cos(angle) - (y - cy) * Math.sin(angle),
+    cy + (x - cx) * Math.sin(angle) + (y - cy) * Math.cos(angle),
+    z,
+  ]);
+}
+
+export const NOTE_CORNERS = rotateOnWall(front(546, 412, 578, 456, 0.37), -12);
+
 export const HOTSPOT_AREAS: Record<HotspotId, Area> = {
-  bookshelf: { x: 272, y: 300, width: 92, height: 104 },
-  painting: { x: 470, y: 120, width: 320, height: 240 },
-  drawer: { x: 610, y: 876, width: 380, height: 116 },
-  safe: { x: 896, y: 146, width: 208, height: 208 },
-  fuseBoxPanel: { x: 1126, y: 296, width: 128, height: 208 },
-  door: { x: 1296, y: 106, width: 248, height: 538 },
+  bookshelf: screenBounds(NOTE_CORNERS, 14),
+  painting: screenBounds(front(660, 190, 900, 370, 0.05)),
+  drawer: screenBounds(front(855, 558, 1005, 628, 1.13), 8),
+  safe: screenBounds(front(960, 230, 1120, 390, 0.28)),
+  fuseBoxPanel: screenBounds(front(1170, 330, 1250, 470, 0.15), 6),
+  door: screenBounds(onRightWall(330, BACK_WALL.bottom, 0.35, 0.95)),
 };
 
 export function toPercent(area: Area) {

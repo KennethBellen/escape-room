@@ -18,9 +18,9 @@ export default function ItemInspect({ itemId, onClose }: ItemInspectProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="item-title"
-      className="fixed inset-0 z-30 flex items-end justify-center bg-black/70 p-4 sm:items-center"
+      className="fixed inset-0 z-30 flex justify-center overflow-y-auto bg-black/70 p-4"
     >
-      <div className="w-full max-w-sm space-y-4 rounded-xl border border-neutral-800 bg-neutral-900 p-5 text-center">
+      <div className="w-full max-w-sm space-y-4 rounded-xl border border-neutral-800 bg-neutral-900 p-5 text-center mt-auto sm:my-auto">
         <p className="text-5xl" aria-hidden="true">
           {item.icon}
         </p>

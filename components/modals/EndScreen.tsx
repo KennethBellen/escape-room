@@ -26,9 +26,9 @@ export default function EndScreen() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="end-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-6"
+      className="fixed inset-0 z-50 flex justify-center overflow-y-auto bg-black/85 p-6"
     >
-      <div className="w-full max-w-sm space-y-6 text-center">
+      <div className="my-auto w-full max-w-sm space-y-6 text-center">
         <div className="space-y-2">
           <p className={`text-sm uppercase tracking-[0.3em] ${won ? 'text-emerald-400' : 'text-red-400'}`}>
             {won ? 'Escaped' : 'Locked down'}
