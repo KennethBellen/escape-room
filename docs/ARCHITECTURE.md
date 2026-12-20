@@ -96,6 +96,8 @@ The timer stores `endsAt`, the moment time runs out, instead of counting down a 
 - `RoomArt` is one SVG on a 1600 × 1000 grid. It is decoration only (`aria-hidden`, `pointer-events-none`).
 - Invisible `<button>`s sit on top, placed from `layout.ts` in percentages so they line up at any size.
 - **3D objects:** `perspective.ts` has a `project(x, y, z)` function. `z` is how far an object sticks out from the back wall; the further out, the bigger it is drawn and the further it moves away from the vanishing point in the middle of the room. A `Solid` component uses it to draw a box's front, top and side faces, and only the faces the player can see.
+- A `Plane` component draws detail on a surface facing the player at depth `z`. Because a flat surface at one depth only gets scaled toward the vanishing point, it wraps plain SVG in a single `matrix(...)` transform, so the painting, the safe door and the books are drawn in normal coordinates. `RightWallSign` does the same for the EXIT sign on the right wall.
+- `RoomArt` is split into small components (`Bookshelf`, `Painting`, `Safe`, `PowerPanel`, `ExitDoor`, `Plant`, `Desk`), so each object can be changed on its own.
 - The clickable areas in `layout.ts` are calculated from the same `project` function (`screenBounds`), so a button always covers the object it belongs to.
 - `SceneBackdrop` reuses `RoomArt`, blurred, behind the title and intro screens.
 - SVG layers are drawn in order: room, darkness, countdown, red alarm, object glow, UV beam.

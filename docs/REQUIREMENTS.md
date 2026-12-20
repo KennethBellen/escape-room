@@ -4,12 +4,11 @@
 
 ## How I understood the brief
 
-_Write 2–3 sentences: what the assessment is really testing, in your words (hint: interconnected logic, state management, no bypassing steps)._
+I understood that the Escape Room is not mainly about the game itself. It tests whether I can build parts that depend on each other: each puzzle needs something from the one before, and the player must not be able to skip steps. So I treated it as a state management and logic problem first, and a visual design problem second.
 
 ## Breaking it into tasks
 
-_Write how you split the work. Example structure:_
-
+I split the work so that each step could be tested before the next one started:
 1. Plan the puzzle chain on paper
 2. Define types and game data (`game/types.ts`, `game/data.ts`)
 3. Write the rules as pure functions with tests (`game/logic.ts`)
@@ -40,8 +39,8 @@ _Add your drawing or a screenshot of it here if you like._
 
 ## Priorities
 
-_Write what you built first and why (e.g. logic before visuals, so the game works even if polish runs out of time)._
+I built the logic before the visuals. On day 1, I finished the rules with unit tests, the store, and a simple version of every screen, so all ten requirements (ER-01 to ER-10) worked and were deployed. On day 2, I improved the design: the 3D room, sound, the title and intro screens, and the phone layouts. This way, if I ran out of time, I would still have a complete working game instead of a nice-looking one that doesn't work.
 
 ## How AI helped with the analysis
 
-_Write briefly, and log the full example in [AI_LOG.md](AI_LOG.md)._
+I gave Claude the full assessment PDF and asked it to compare the three exercises. It explained the trade-offs, and I chose the Escape Room based on my own situation: I am applying for a frontend role and wanted something I could finish and polish. I then used it to turn the ten requirements into a puzzle chain where each step depends on the last, and checked that every requirement had a place in the plan (see Example 1 in AI_LOG.md).

@@ -5,8 +5,12 @@ export const BACK_WALL = { left: 320, right: 1280, top: 110, bottom: 690 };
 
 export type Vec3 = [x: number, y: number, z: number];
 
+export function scaleAt(z: number) {
+  return 1 / (1 - z / FOCAL);
+}
+
 export function project(x: number, y: number, z: number) {
-  const scale = 1 / (1 - z / FOCAL);
+  const scale = scaleAt(z);
   return {
     x: VANISHING_POINT.x + (x - VANISHING_POINT.x) * scale,
     y: VANISHING_POINT.y + (y - VANISHING_POINT.y) * scale,

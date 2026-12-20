@@ -12,7 +12,7 @@ I chose a brownout because it is familiar in the Philippines, so the setting fee
 
 | Choice | Decision | Why |
 | --- | --- | --- |
-| Art | A hand-drawn SVG room seen from the front in one-point perspective. Every object is a 3D box with visible top and side faces: the bookshelf, safe, power panel, desk with a drawer that slides out, and the exit door on the right wall | The example image in the brief is flat, so 3D objects make the room look like my own. A straight-on view keeps every object easy to see and tap. SVG stays sharp on every screen and is small to load |
+| Art | A hand-drawn SVG room seen from the front in one-point perspective. Every object is a 3D box with visible top and side faces: the bookshelf, safe, power panel, desk with a drawer that slides out, and the exit door on the right wall. Objects are drawn with real detail, not plain shapes: wood grain, brushed steel, bevels, screws and rivets, a night landscape in the painting, books with spines and labels, a glowing EXIT sign that lights up with the power | The example image in the brief is flat, so 3D objects make the room look like my own. A straight-on view keeps every object easy to see and tap. SVG stays sharp on every screen and is small to load |
 | Lighting | Very dark during the brownout with a pulsing red alarm light; a warm ceiling light once power is restored, and light spills through the doorway on escape | The darkness is the story. Restoring power visibly changes the room, which rewards the player |
 | Colours | Slate blue walls, warm wood, amber for interactive highlights, purple for UV, green for "power on", red for alarm and danger | Each colour has one meaning, so players learn it quickly |
 | Typography | System sans-serif for text, monospace for codes and the countdown | Monospace digits do not shift as they change and read like a real display |
@@ -62,6 +62,7 @@ I chose a brownout because it is familiar in the Philippines, so the setting fee
 - I made several design calls myself and had the AI implement them: a darker brownout, a movable UV flashlight instead of the code just appearing, glowing outlines only on hover or tap, the note as a hidden object, the countdown on the door, a light bulb icon for hints, and a hint panel to reread hints.
 - I accepted the AI's suggestion to keep portrait playable instead of forcing landscape, and later asked for a proper layout when the phone is turned sideways.
 - When I asked for the room to look "more 3D", the AI first redrew it as an isometric (angled) room. That was not what I meant: I wanted the objects to look 3D while the view stayed straight-on. I explained, and it was rebuilt in one-point perspective (see [AI_LOG.md](AI_LOG.md)).
+- After the 3D rebuild, I felt the objects still looked like simple shapes put together, so I asked for higher-quality art. The objects now have textures, shading and small details, while every object stayed in the same place so the tap areas did not move.
 - I checked whether the brief required sound (it does not), then decided to add it anyway for immersion, with a mute button.
 
 _Review this file and change anything that does not match what you think. Add one or two sentences on what you are proudest of._
