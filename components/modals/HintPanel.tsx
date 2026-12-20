@@ -39,13 +39,13 @@ export default function HintPanel({ onClose }: HintPanelProps) {
         </div>
 
         {hintLog.length === 0 ? (
-          <p className="text-sm text-neutral-400">
+          <p className="text-center text-sm text-neutral-400">
             No hints yet. Reveal one if you are stuck. Each hint helps with the step you are on now.
           </p>
         ) : (
           <ol className="max-h-64 space-y-2 overflow-y-auto">
             {hintLog.map((puzzleId, index) => (
-              <li key={puzzleId} className="rounded-lg border border-amber-400/30 bg-amber-400/5 p-3 text-sm">
+              <li key={puzzleId} className="rounded-lg border border-amber-400/30 bg-amber-400/5 p-3 text-center text-sm">
                 <span className="mb-1 block text-xs font-semibold text-amber-300">Hint {index + 1}</span>
                 {PUZZLES[puzzleId].hint}
               </li>
@@ -53,7 +53,7 @@ export default function HintPanel({ onClose }: HintPanelProps) {
           </ol>
         )}
 
-        <p aria-live="polite" className="min-h-5 text-sm text-neutral-400">
+        <p aria-live="polite" className="min-h-5 text-center text-sm text-balance text-neutral-400">
           {notice}
         </p>
 

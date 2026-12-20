@@ -201,7 +201,7 @@ export function getHint(state: GameState): ActionResult {
   const nextPuzzle = PUZZLE_ORDER.find((id) => !state.solved.includes(id));
   if (!nextPuzzle) return result(state, 'Nothing left to solve.', 'info');
   if (state.hintLog.includes(nextPuzzle)) {
-    return result(state, 'You already have the hint for this step. Read it below.', 'info');
+    return result(state, 'You already have the hint for this step.', 'info');
   }
   if (state.hintsUsed >= MAX_HINTS) return result(state, 'No hints left.', 'info');
 
